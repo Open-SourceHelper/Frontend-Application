@@ -1,0 +1,37 @@
+@if (inbox.connectionError()) {
+  <p class="connection-warning" role="status">{{ inbox.connectionError() }}</p>
+}
+<dialog #urgentDialog aria-labelledby="urgent-title" aria-describedby="urgent-summary" (cancel)="$event.preventDefault()">
+  @if (inbox.current(); as alert) {
+    <header>
+      <p class="eyebrow">Atención prioritaria · Kinemo</p>
+      <h1 id="urgent-title">Hay una alerta que necesita tu revisión</h1>
+      <p id="urgent-summary">Se ha registrado una alerta para un niño que tienes asignado. Revisa los detalles antes de continuar.</p>
+    </header>
+    <section class="summary">
+      <strong>Perfil del niño: {{ alert.childId }}</strong>
+      <span>{{ alert.createdAt | date:'dd/MM/yyyy · HH:mm:ss' }}</span>
+    </section>
+    @if (inbox.connectionError()) { <p role="alert">{{ inbox.connectionError() }}</p> }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (detail(); as details) {
+      <section class="detail" aria-label="Detalle de la alerta">
+        <h2>Detalle de la alerta</h2>
+        <p class="description">{{ details.description || 'Alerta sin descripción adicional.' }}</p>
+        <p>Estado: {{ details.status === 'ACTIVE' ? 'Activa' : details.status === 'ATTENDED' ? 'En seguimiento' : 'Cerrada' }}</p>
+        <p>Responsable: {{ details.caregiverId }}</p>
+        <h2>Historial de la pulsera</h2>
+        <ul>
+          @for (event of history(); track event.id) {
+            <li><strong>{{ historyLabels[event.type] }}</strong> · {{ event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }}</li>
+          } @empty { <li>No se registraron eventos de pulsera para este perfil.</li> }
+        </ul>
+      </section>
+      <p>Confirmar la revisión deja constancia de que la has revisado. No cierra la crisis.</p>
+      <button type="button" [disabled]="busy()" (click)="confirm()">{{ busy() ? 'Guardando revisión…' : 'Confirmar revisión y continuar' }}</button>
+    } @else {
+      <p>La navegación permanecerá bloqueada hasta revisar y confirmar esta alerta.</p>
+      <button type="button" [disabled]="busy()" (click)="review()">{{ busy() ? 'Cargando alerta…' : 'Revisar alerta' }}</button>
+    }
+  }
+</dialog>
