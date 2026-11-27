@@ -8,12 +8,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
-import { finalize, Observable } from 'rxjs';
+import { catchError, concatMap, EMPTY, finalize, from, map, Observable, tap } from 'rxjs';
 import { LocalSpringApi } from '../../../shared/infrastructure/local-spring-api';
 import { UserRole } from '../../../identity-access/domain/model/user-role.enum';
 
 import { CrisisAlertService } from '../../application/crisis-alert.service';
-import { BraceletSimulator } from '../../application/bracelet-simulator.service';
+import { BraceletSimulator, BraceletEventType } from '../../application/bracelet-simulator.service';
+import { BraceletHistoryApi, BraceletHistoryEvent, braceletEventLabels } from '../../infrastructure/bracelet-history.api';
 import { CrisisAlert, CrisisAlertNotification } from '../../domain/model/crisis-alert.model';
 import { CrisisAlertRepository } from '../../domain/repositories/crisis-alert.repository';
 import { CaregiverAuthorizationPort } from '../../domain/ports/caregiver-authorization.port';
@@ -38,6 +39,13 @@ export class CrisisAlertList implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   readonly bracelet = inject(BraceletSimulator);
+  private readonly braceletHistoryApi = inject(BraceletHistoryApi);
+  readonly braceletHistory = signal<BraceletHistoryEvent[]>([]);
+  readonly historyError = signal('');
+  readonly historyLoading = signal(false);
+  readonly failedHistory = signal<{ eventId: string; childId: string; type: BraceletEventType }[]>([]);
+  readonly historyLabels = braceletEventLabels;
+  private historyReadVersion = 0;
   readonly springSession = inject(LocalSpringApi).session;
   readonly canManageAlerts = this.springSession?.role !== UserRole.PSYCHOLOGIST;
 
@@ -62,6 +70,13 @@ export class CrisisAlertList implements OnInit {
       ?? (this.route.snapshot.queryParamMap.get('childId') || this.childId);
     this.caregiverId = this.springSession?.id ?? this.caregiverId;
     if (!this.canManageAlerts) return;
+    if (this.springSession) {
+      this.bracelet.lifecycle.pipe(
+        map(type => ({ type, childId: this.childId, eventId: crypto.randomUUID() })),
+        concatMap(event => this.saveHistoryEvent(event)),
+        takeUntilDestroyed(this.destroyRef),
+      ).subscribe();
+    }
     this.bracelet.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.sendAlert(true));
     this.refresh();
   }
@@ -139,6 +154,43 @@ export class CrisisAlertList implements OnInit {
         this.error.set(err?.error?.message || err?.message || 'No fue posible registrar la alerta.');
       }
     });
+  }
+
+
+  loadBraceletHistory(): void {
+    if (!this.springSession) return;
+    const version = ++this.historyReadVersion;
+    this.historyLoading.set(true);
+    this.braceletHistoryApi.list(this.childId).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => { if (version === this.historyReadVersion) this.historyLoading.set(false); }),
+    ).subscribe({
+      next: rows => { if (version === this.historyReadVersion) {
+        this.braceletHistory.set(rows);
+        if (!this.failedHistory().length) this.historyError.set('');
+      }},
+      error: () => this.historyError.set('No se pudo consultar el historial de la pulsera. Pulsa Actualizar.'),
+    });
+  }
+
+  private saveHistoryEvent(event: { eventId: string; childId: string; type: BraceletEventType }) {
+    return this.braceletHistoryApi.record(event.childId, event.type, event.eventId).pipe(
+      tap(() => {
+        this.failedHistory.update(rows => rows.filter(row => row.eventId !== event.eventId));
+        this.loadBraceletHistory();
+      }),
+      catchError(() => {
+        this.failedHistory.update(rows => rows.some(row => row.eventId === event.eventId) ? rows : [...rows, event]);
+        this.historyError.set('No se pudo confirmar el registro de algunos eventos de la pulsera. Reintenta guardarlos.');
+        return EMPTY;
+      }),
+    );
+  }
+
+  retryHistory(): void {
+    from([...this.failedHistory()]).pipe(
+      concatMap(event => this.saveHistoryEvent(event)), takeUntilDestroyed(this.destroyRef),
+    ).subscribe();
   }
 
   attend(alert: CrisisAlert): void {

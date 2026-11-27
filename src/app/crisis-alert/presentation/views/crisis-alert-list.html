@@ -175,6 +175,33 @@
     }
   }
 
+  <section aria-labelledby="bracelet-history-heading">
+    <div class="history-heading">
+      <h2 id="bracelet-history-heading">Historial de la pulsera</h2>
+      <button mat-stroked-button type="button" [disabled]="historyLoading()" (click)="loadBraceletHistory()">Actualizar historial</button>
+    </div>
+    @if (!springSession) {
+      <p>Inicia una sesión con el backend para guardar y consultar el historial de la pulsera.</p>
+    } @else {
+      @if (historyLoading()) { <p role="status">Consultando historial de la pulsera…</p> }
+      @if (historyError()) {
+        <p role="alert" class="feedback error">{{ historyError() }}</p>
+        @if (failedHistory().length) {
+          <button mat-stroked-button type="button" (click)="retryHistory()">Reintentar registro</button>
+        }
+      }
+      @for (event of braceletHistory(); track event.id) {
+        <mat-card class="notification-card">
+          <mat-card-content>
+            <strong>{{ historyLabels[event.type] }}</strong>
+            <p>{{ event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }} · Perfil {{ event.childId }} · Responsable {{ event.actorId }}</p>
+          </mat-card-content>
+        </mat-card>
+      } @empty {
+        @if (!historyLoading() && !historyError()) { <p>No hay eventos de pulsera registrados.</p> }
+      }
+    }
+  </section>
   <div class="history-heading inbox-heading">
     <div>
       <p class="eyebrow">Tu red de cuidado</p>
