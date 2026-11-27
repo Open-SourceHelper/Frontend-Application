@@ -19,7 +19,7 @@ export class BraceletHistoryApi {
   list(childId: string) {
     return this.spring.request<BraceletHistoryEvent[]>('GET', '/crisis-alerts/bracelet-history?childId=' + encodeURIComponent(childId));
   }
-  record(childId: string, type: BraceletEventType, eventId = crypto.randomUUID()) {
+  record(childId: string, type: BraceletEventType, eventId: string = crypto.randomUUID()) {
     return this.spring.request<BraceletHistoryEvent>('POST', '/crisis-alerts/bracelet-history', { eventId, childId, type });
   }
 }
