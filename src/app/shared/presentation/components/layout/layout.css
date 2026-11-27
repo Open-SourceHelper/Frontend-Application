@@ -60,3 +60,6 @@ mat-nav-list a.active {
 }
 .account-summary { display: grid; gap: .2rem; padding: .65rem 1rem; color: #422566; }
 .account-summary span { font-size: .85rem; overflow-wrap: anywhere; }
+
+/* Keep the alert workspace white without changing the other modules. */
+.content-shell:has(app-crisis-alert-list) { background: #fff; }
