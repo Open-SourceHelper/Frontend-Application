@@ -16,6 +16,33 @@
     <p>Las alertas están disponibles para la familia y su red de cuidado autorizada.</p>
     <a routerLink="/observations">Abrir Historial de episodios</a>
   } @else {
+  <section class="bracelet-panel" aria-labelledby="bracelet-heading">
+    <div>
+      <p class="eyebrow">Demostración</p>
+      <h2 id="bracelet-heading">Pulsera simulada</h2>
+      <p>Prueba el envío automático de una alerta o una desconexión breve. El botón SOS manual sigue disponible.</p>
+    </div>
+    <p role="status" aria-live="polite"><strong>Estado:</strong> {{ braceletStates[bracelet.state()] }}</p>
+    <div class="bracelet-actions">
+      <button mat-stroked-button type="button" [disabled]="!canSimulate()" (click)="startBracelet()">
+        Iniciar simulación (evento en 5 s)
+      </button>
+      <button mat-stroked-button type="button" [disabled]="!canSimulate()" (click)="failBracelet()">
+        Probar fallo de 1 s
+      </button>
+      @if (bracelet.state() === 'MONITORING') {
+        <button mat-button type="button" (click)="bracelet.stop(); braceletMessage.set('Simulación cancelada.')">Cancelar simulación</button>
+      }
+    </div>
+    @if (braceletMessage()) { <p role="status">{{ braceletMessage() }}</p> }
+    @if (bracelet.needsManualAlert()) {
+      <p role="alert" class="manual-warning">El evento no se envió automáticamente. Comprueba el historial y utiliza «Activar alerta SOS».</p>
+    }
+    @if (alerts().length && !canSimulate() && alerts()[0].status !== 'CLOSED') {
+      <p>Cierra la alerta pendiente antes de iniciar otra simulación.</p>
+    }
+    <small>Simulación educativa: no utiliza sensores ni detecta condiciones médicas. Se ejecuta mientras esta pantalla permanece abierta.</small>
+  </section>
   <div class="content-grid">
     <mat-card class="create-card">
       <mat-card-header>

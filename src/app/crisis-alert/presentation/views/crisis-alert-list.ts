@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,6 +13,7 @@ import { LocalSpringApi } from '../../../shared/infrastructure/local-spring-api'
 import { UserRole } from '../../../identity-access/domain/model/user-role.enum';
 
 import { CrisisAlertService } from '../../application/crisis-alert.service';
+import { BraceletSimulator } from '../../application/bracelet-simulator.service';
 import { CrisisAlert, CrisisAlertNotification } from '../../domain/model/crisis-alert.model';
 import { CrisisAlertRepository } from '../../domain/repositories/crisis-alert.repository';
 import { CaregiverAuthorizationPort } from '../../domain/ports/caregiver-authorization.port';
@@ -24,6 +26,7 @@ import { CaregiverAuthorizationJsonServerAdapter } from '../../infrastructure/ca
   imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule],
   providers: [
     CrisisAlertService,
+    BraceletSimulator,
     { provide: CrisisAlertRepository, useClass: CrisisAlertJsonServerRepository },
     { provide: CaregiverAuthorizationPort, useClass: CaregiverAuthorizationJsonServerAdapter }
   ],
@@ -33,6 +36,8 @@ import { CaregiverAuthorizationJsonServerAdapter } from '../../infrastructure/ca
 export class CrisisAlertList implements OnInit {
   private readonly service = inject(CrisisAlertService);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly bracelet = inject(BraceletSimulator);
   readonly springSession = inject(LocalSpringApi).session;
   readonly canManageAlerts = this.springSession?.role !== UserRole.PSYCHOLOGIST;
 
@@ -42,6 +47,11 @@ export class CrisisAlertList implements OnInit {
   readonly loading = signal(false);
   readonly error = signal('');
   readonly success = signal('');
+  readonly braceletMessage = signal('');
+  readonly braceletStates = {
+    STOPPED: 'Simulación detenida', MONITORING: 'Esperando evento de prueba (5 s)',
+    DISCONNECTED: 'Sin conexión durante 1 segundo', CONNECTED: 'Conectada',
+  };
 
   childId = 'child-001';
   caregiverId = 'caregiver-alert-001';
@@ -52,6 +62,7 @@ export class CrisisAlertList implements OnInit {
       ?? (this.route.snapshot.queryParamMap.get('childId') || this.childId);
     this.caregiverId = this.springSession?.id ?? this.caregiverId;
     if (!this.canManageAlerts) return;
+    this.bracelet.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.sendAlert(true));
     this.refresh();
   }
 
@@ -65,23 +76,53 @@ export class CrisisAlertList implements OnInit {
     });
     this.service.inbox(this.caregiverId).subscribe({
       next: items => this.notifications.set(items),
-      error: () => this.notifications.set([])
+      error: () => this.error.set('No se pudieron cargar los avisos internos. Pulsa Actualizar para reintentar.')
     });
   }
 
   activate(): void {
+    this.sendAlert(false);
+  }
+
+  startBracelet(): void {
+    if (!this.canSimulate()) return;
+    this.braceletMessage.set('La pulsera enviará un único evento de prueba en 5 segundos.');
+    this.bracelet.start();
+  }
+
+  failBracelet(): void {
+    if (!this.canSimulate()) return;
+    this.braceletMessage.set('Se simula un evento durante una desconexión de 1 segundo. Usa SOS manual para registrarlo.');
+    this.bracelet.simulateFailure();
+  }
+
+  canSimulate(): boolean {
+    return this.canManageAlerts && !this.busy() && !this.loading()
+      && !!this.childId.trim() && !!this.caregiverId.trim()
+      && !this.bracelet.needsManualAlert()
+      && this.bracelet.state() !== 'MONITORING' && this.bracelet.state() !== 'DISCONNECTED'
+      && !this.alerts().some(alert => alert.status !== 'CLOSED');
+  }
+
+  private sendAlert(automatic: boolean): void {
     if (this.busy() || !this.canManageAlerts) return;
+    // A manual intervention cancels the scheduled automatic event, including reconnection.
+    this.bracelet.stop();
     this.busy.set(true);
     this.error.set('');
     this.success.set('');
 
-    this.service.activate({
+    const command = {
       childId: this.childId,
       caregiverId: this.caregiverId,
       description: this.description
-    }).pipe(finalize(() => this.busy.set(false))).subscribe({
+    };
+    const request = automatic ? this.service.activateFromBracelet(command) : this.service.activate(command);
+    request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: result => {
-        this.description = '';
+        if (!automatic) this.description = '';
+        this.bracelet.acknowledge();
+        this.braceletMessage.set(automatic ? 'Evento de la pulsera registrado automáticamente.' : '');
         const warning = result.failedCount > 0
           ? ` ${result.failedCount} avisos internos no pudieron registrarse.`
           : '';
@@ -90,7 +131,13 @@ export class CrisisAlertList implements OnInit {
         );
         this.refresh();
       },
-      error: err => this.error.set(err?.message || 'No fue posible registrar la alerta.')
+      error: err => {
+        if (automatic) {
+          this.bracelet.needsManualAlert.set(true);
+          this.braceletMessage.set('No se pudo confirmar el envío automático. Revisa las alertas antes de usar SOS manual.');
+        }
+        this.error.set(err?.error?.message || err?.message || 'No fue posible registrar la alerta.');
+      }
     });
   }
 
@@ -112,7 +159,7 @@ export class CrisisAlertList implements OnInit {
         this.success.set('Estado actualizado.');
         this.refresh();
       },
-      error: err => this.error.set(err?.message || 'No fue posible actualizar la alerta.')
+      error: err => this.error.set(err?.error?.message || err?.message || 'No fue posible actualizar la alerta.')
     });
   }
 }
