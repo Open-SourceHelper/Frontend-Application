@@ -70,11 +70,11 @@ export class CrisisAlertList implements OnInit {
     if (!this.canManageAlerts) return;
     this.error.set('');
     this.loading.set(true);
-    this.service.list(this.childId).pipe(finalize(() => this.loading.set(false))).subscribe({
+    this.service.list(this.childId).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))).subscribe({
       next: items => this.alerts.set(items),
       error: () => this.error.set('No se pudieron cargar las alertas. Inténtalo de nuevo.')
     });
-    this.service.inbox(this.caregiverId).subscribe({
+    this.service.inbox(this.caregiverId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: items => this.notifications.set(items),
       error: () => this.error.set('No se pudieron cargar los avisos internos. Pulsa Actualizar para reintentar.')
     });
@@ -107,7 +107,7 @@ export class CrisisAlertList implements OnInit {
   private sendAlert(automatic: boolean): void {
     if (this.busy() || !this.canManageAlerts) return;
     // A manual intervention cancels the scheduled automatic event, including reconnection.
-    this.bracelet.stop();
+    if (!automatic) this.bracelet.stop();
     this.busy.set(true);
     this.error.set('');
     this.success.set('');
@@ -154,8 +154,10 @@ export class CrisisAlertList implements OnInit {
     this.busy.set(true);
     this.error.set('');
     this.success.set('');
-    request.pipe(finalize(() => this.busy.set(false))).subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: () => {
+        this.bracelet.acknowledge();
+        this.braceletMessage.set('');
         this.success.set('Estado actualizado.');
         this.refresh();
       },
