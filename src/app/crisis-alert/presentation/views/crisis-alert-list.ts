@@ -84,6 +84,7 @@ export class CrisisAlertList implements OnInit {
   refresh(): void {
     if (!this.canManageAlerts) return;
     this.error.set('');
+    this.loadBraceletHistory();
     this.loading.set(true);
     this.service.list(this.childId).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))).subscribe({
       next: items => this.alerts.set(items),
@@ -136,6 +137,7 @@ export class CrisisAlertList implements OnInit {
     request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.busy.set(false))).subscribe({
       next: result => {
         if (!automatic) this.description = '';
+        if (automatic) this.bracelet.delivered();
         this.bracelet.acknowledge();
         this.braceletMessage.set(automatic ? 'Evento de la pulsera registrado automáticamente.' : '');
         const warning = result.failedCount > 0

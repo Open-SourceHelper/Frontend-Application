@@ -35,6 +35,7 @@ export class BraceletSimulator implements OnDestroy {
   }
 
   stop(): void {
+    if (this.state() === 'STOPPED') return;
     this.clearTimers();
     this.state.set('STOPPED');
     this.activity.next('SIMULATION_STOPPED');
