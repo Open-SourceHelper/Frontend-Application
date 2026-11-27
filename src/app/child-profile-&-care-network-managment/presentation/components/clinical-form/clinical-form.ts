@@ -6,6 +6,7 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
+import {MatSelectModule} from '@angular/material/select';
 import {DateTime} from '../../../../shared/domain/model/date-time';
 import {ClinicalProfile} from '../../../domain/model/clinical-profile.entity';
 
@@ -19,7 +20,8 @@ import { ClinicalStore } from '../../../application/clinical.store';
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
-    MatIconModule],
+    MatIconModule,
+    MatSelectModule],
   selector: 'app-clinical-form',
   styleUrl: './clinical-form.css',
   templateUrl: './clinical-form.html',
@@ -36,9 +38,9 @@ export class ClinicalForm implements OnInit {
 
   readonly form = this.formBuilder.nonNullable.group({
     childId: ['', [Validators.required, Validators.pattern(/\S/)]],
-    specialNeeds: ['', [Validators.required, Validators.pattern(/\S/)]],
-    triggers: ['', [Validators.required, Validators.pattern(/\S/)]],
-    regulators: ['', [Validators.required, Validators.pattern(/\S/)]],
+    specialNeeds: this.formBuilder.nonNullable.control<string[]>([], Validators.required),
+    triggers: this.formBuilder.nonNullable.control<string[]>([], Validators.required),
+    regulators: this.formBuilder.nonNullable.control<string[]>([], Validators.required),
   });
 
   onSubmit(): void {
@@ -60,9 +62,9 @@ export class ClinicalForm implements OnInit {
     const clinical = new ClinicalProfile(
       clinicalId,
       childId.trim(),
-      specialNeeds.trim(),
-      triggers.trim(),
-      regulators.trim(),
+      specialNeeds.join(', '),
+      triggers.join(', '),
+      regulators.join(', '),
       new DateTime(),
     );
 
