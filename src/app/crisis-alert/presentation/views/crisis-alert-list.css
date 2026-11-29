@@ -1,3 +1,5 @@
+:host { display: block; background: #fff; }
+
 .crisis-alert-page {
   max-width: 1120px;
   margin: 0 auto;
@@ -97,7 +99,7 @@ h2 {
 .info-panel {
   padding: 28px;
   border-radius: 20px;
-  background: #f7f4fc;
+  background: #fff;
   border: 1px solid #eee6f8;
 }
 
@@ -172,6 +174,18 @@ h2 {
 .feedback { padding: 14px 18px; margin: 18px 0; border-radius: 10px; }
 .error { background: #fff2f1; color: #a22424; }
 .success { background: #ecf8f1; color: #196441; }
+
+.bracelet-panel {
+  margin-bottom: 26px;
+  padding: 22px;
+  border: 1px solid #d5dce5;
+  border-radius: 16px;
+  background: #fff;
+}
+.bracelet-panel p { line-height: 1.5; }
+.bracelet-panel small { display: block; margin-top: 14px; color: #647084; line-height: 1.5; }
+.bracelet-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.manual-warning { padding: 12px; background: #fff5e5; color: #7a4300; border-radius: 8px; }
 
 @media (max-width: 800px) {
   .crisis-alert-page { padding: 24px 16px 48px; }

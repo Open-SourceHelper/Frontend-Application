@@ -119,6 +119,19 @@ export class CrisisAlertService {
     );
   }
 
+  activateFromBracelet(command: ActivateCrisisAlertCommand): Observable<AlertActivationResult> {
+    if (this.spring.session) {
+      return this.spring.request<{ alert: SpringAlert; queuedNotices: number }>(
+        'POST', '/crisis-alerts/simulated-bracelet-events', { childId: command.childId },
+      ).pipe(map(result => ({
+        alert: this.fromSpring(result.alert), queuedCount: result.queuedNotices, failedCount: 0,
+      })));
+    }
+    return this.activate({
+      ...command, description: 'Pulsera simulada: evento de prueba detectado automáticamente.',
+    });
+  }
+
   attend(alert: CrisisAlert, caregiverId: string): Observable<CrisisAlert> {
     return this.advance(alert, caregiverId, 'ATTENDED');
   }

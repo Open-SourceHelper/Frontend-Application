@@ -5,9 +5,12 @@ import { environment } from '../environments/environment';
 import { AuthService } from './identity-access/infrastructure/services/auth.service';
 import { UserRole } from './identity-access/domain/model/user-role.enum';
 
+import { ProfessionalAlertInbox } from './crisis-alert/application/professional-alert-inbox.service';
+
 const requireSession: CanActivateChildFn = (route, state) => {
   const auth = inject(AuthService);
   const user = auth.getCurrentUser();
+  if (user?.role === UserRole.PSYCHOLOGIST && inject(ProfessionalAlertInbox).hasPending()) return false;
   if (user && route.routeConfig?.path === 'observations/calendar'
     && (!user.localSpring || user.role !== UserRole.PSYCHOLOGIST)) {
     return inject(Router).createUrlTree(['/observations']);
