@@ -47,3 +47,17 @@ El backend debe tener IAM_JWT_SECRET, conexión PostgreSQL y EVAL_FRONTEND_ORIGI
     npm test -- --watch=false --browsers=ChromeHeadless
 
 Se incluyen pruebas de registro, JWT, cierre de sesión, restauración de sesión, formularios y los módulos BC03–BC05.
+
+## Versión actual y código histórico
+
+La aplicación publicada ofrece cinco bounded contexts conectados a Spring Boot: BC01–BC05. El perfil personal muestra los datos de la cuenta y permite cerrar sesión; todavía no permite editarlos ni recuperar contraseñas. Los pacientes requieren autorización de la familia.
+
+Se conservan servicios y carpetas del prototipo anterior (`dashboard-reporting`, `subscription-payment`, servicios JSON Server y compatibilidad `public-demo`). No constituyen contextos adicionales de la versión entregada ni habilitan pagos. Las rutas IAM permiten únicamente las secciones integradas. Las propiedades `publicDemo`, `springDemoApi`, `evaluationApi` y el script `configure-render-demo.mjs` conservan nombres de compatibilidad; no permiten entrar sin cuenta. En Render `evaluationApi` apunta a Spring Boot; en local se utiliza el proxy del puerto 8080.
+
+El calendario pertenece a BC05 y representa episodios registrados, no citas médicas. Los resúmenes del historial usan los registros autorizados. La pulsera genera eventos simulados con la pantalla abierta y no utiliza sensores físicos. Los avisos son internos, sin SMS, correo ni push.
+
+### Pendientes del backlog
+
+US20 recuperación de contraseña; US21 edición del perfil personal; US33 evidencia visual de episodios; US36 exportación PDF del historial; US49 proveedor externo de notificaciones. US31 (aviso sonoro del temporizador) y US35/US45 (filtros completos y contrato de consultas) están parciales. Subir imágenes a actividades de BC04 no equivale a adjuntar evidencia a episodios de BC05.
+
+La [verificación de entrega](https://github.com/Open-SourceHelper/Backend-Application/blob/main/docs/release-verification.md) relaciona los commits con las pruebas y respuestas de la API.

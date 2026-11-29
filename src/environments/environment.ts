@@ -1,7 +1,7 @@
 export const environment = {
   publicDemo: true,
   production: true,
-  // Fake backend (json-server deployed on Render) until the Spring Boot RESTful API is implemented
+  // Legacy prototype endpoints only. IAM and BC02–BC05 use kinemo-runtime.json and the authenticated Spring adapters.
   platformProviderApiBaseUrl: 'https://frontend-application-1oa7.onrender.com',
 
   // BC02 - Child Profile & Care Network Management
