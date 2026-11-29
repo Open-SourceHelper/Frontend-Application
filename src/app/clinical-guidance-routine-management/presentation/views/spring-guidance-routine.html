@@ -159,12 +159,13 @@
   @if (section === 'guidelines') {
     <section class="content-section" [inert]="busy()" aria-labelledby="guidelines-section">
       <h2 id="guidelines-section">Pautas clínicas</h2>
+      <p>{{ professional ? 'Guarda un borrador y revísalo antes de publicarlo. La familia y los cuidadores autorizados lo verán cuando pulses Publicar pauta.' : 'Aquí aparecen las pautas publicadas por el profesional asignado a este perfil.' }}</p>
       @if (professional) {
         <form (ngSubmit)="saveGuideline()" #guidelineForm="ngForm">
           <label>Título de la pauta <input [disabled]="busy()" name="title" [(ngModel)]="guidelineTitle" maxlength="160" required></label>
           <label>Indicaciones <textarea [disabled]="busy()" name="instructions" [(ngModel)]="instructions" maxlength="4000" required></textarea></label>
           <div class="entry-actions">
-            <button [disabled]="busy() || guidelineForm.invalid || !guidelineTitle.trim() || !instructions.trim()">Guardar pauta</button>
+            <button [disabled]="busy() || guidelineForm.invalid || !guidelineTitle.trim() || !instructions.trim()">Guardar borrador</button>
             @if (editingGuideline) { <button class="secondary" type="button" (click)="cancelEdit()">Cancelar edición</button> }
           </div>
         </form>
@@ -195,9 +196,10 @@
   @if (section === 'guides') {
     <section class="content-section">
       <h2>Guías prácticas</h2>
+      <p>Guías generales para usar Kinemo. Las recomendaciones individuales de cada niño se consultan en Pautas clínicas.</p>
       <label>Buscar guía <input type="search" [(ngModel)]="guideQuery"></label>
       @for (guide of matchingGuides; track guide.id) {
-        <article class="entry"><h3>{{ guide.title }}</h3><p>{{ guide.content }}</p></article>
+        <article class="entry"><h3>{{ guide.title }}</h3><p>{{ guide.category }}</p><p style="white-space:pre-line">{{ guide.content }}</p></article>
       } @empty {
         @if (!busy() && !error()) { <p>No se encontraron guías.</p> }
       }

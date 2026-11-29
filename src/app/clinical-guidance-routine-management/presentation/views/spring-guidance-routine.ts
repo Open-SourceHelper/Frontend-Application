@@ -130,7 +130,7 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
 
   get matchingGuides(): Guide[] {
     const term = this.guideQuery.trim().toLocaleLowerCase();
-    return this.guides().filter(guide => (guide.title + ' ' + guide.category).toLocaleLowerCase().includes(term));
+    return this.guides().filter(guide => (guide.title + ' ' + guide.category + ' ' + guide.content).toLocaleLowerCase().includes(term));
   }
 
   ngOnInit(): void {
@@ -245,7 +245,7 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
     const payload = { title: this.guidelineTitle.trim(), instructions: this.instructions.trim() };
     const editing = this.editingGuideline;
     void this.save(editing ? 'PUT' : 'POST', editing ? '/clinical-guidelines/' + editing : '/clinical-guidelines',
-      editing ? payload : { ...payload, childId: this.childId }, 'Pauta guardada.', () => this.cancelEdit());
+      editing ? payload : { ...payload, childId: this.childId }, 'Borrador guardado. Publícalo cuando esté listo para compartirlo.', () => this.cancelEdit());
   }
 
   startEdit(guideline: Guideline): void {

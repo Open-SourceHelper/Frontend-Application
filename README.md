@@ -65,3 +65,7 @@ Por decisión del equipo, quedan aplazadas US20 (recuperación de contraseña po
 Las imágenes de BC05 se adjuntan desde Ver detalles del episodio y se conservan en la base de datos: cinco PNG/JPEG de hasta 2 MB y 12 megapíxeles por episodio. El PDF aplica los filtros de Buscar en el historial y admite hasta 1000 episodios por descarga. Los avisos de BC04 requieren mantener abierta la página; el sonido se habilita mediante una acción del usuario y puede depender del navegador. No funciona como alarma del sistema en segundo plano.
 
 La [verificación de entrega](https://github.com/Open-SourceHelper/Backend-Application/blob/main/docs/release-verification.md) relaciona los commits con las pruebas y respuestas de la API.
+
+## Guías y publicación de pautas
+
+Guías prácticas ofrece un catálogo general con pasos para usar rutinas, consultar pautas y registrar observaciones. Se requiere acceso al perfil seleccionado; las guías generales no se asignan individualmente a un niño. Las pautas sí son individuales: el profesional guarda un borrador y después utiliza Publicar pauta para compartirlo. La familia invita a cuidadores, que aceptan desde Mis vinculaciones; autoriza directamente a cuentas registradas de psicología, con posibilidad de retirar el acceso.

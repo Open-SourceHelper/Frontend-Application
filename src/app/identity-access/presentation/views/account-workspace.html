@@ -31,7 +31,7 @@
     </article>
   }
   @if (family && childId) {
-    <article><h2>Profesionales de psicología</h2><p>Autoriza una cuenta registrada para que pueda consultar el historial y realizar el seguimiento de este perfil.</p>
+    <article><h2>Profesionales de psicología</h2><p>Autoriza una cuenta registrada para que pueda consultar el historial y realizar el seguimiento de este perfil. La autorización es directa: el profesional verá el perfil al actualizar sus vinculaciones y no necesita aceptar una invitación. Puedes retirar su acceso desde aquí.</p>
       <form (ngSubmit)="linkProfessional()"><label for="professional-email">Correo del profesional</label>
         <input id="professional-email" name="professionalEmail" type="email" [(ngModel)]="email" maxlength="254" required [disabled]="busy()">
         <button type="submit" [disabled]="busy() || !email.trim()">Autorizar profesional</button>
