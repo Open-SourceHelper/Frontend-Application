@@ -110,8 +110,18 @@
           <progress [value]="step()" max="2" aria-label="Avance del registro"></progress>
           <fieldset [disabled]="busy()">
             @if (step() === 1) {
+              <fieldset class="quick-answers">
+                <legend>Elige lo que observaste (opcional)</legend>
+                <p>Puedes elegir una opción y completar la descripción.</p>
+                <div class="actions">
+                  @for (option of options.description; track option) {
+                    <button type="button" class="secondary" [attr.aria-pressed]="draft.description === option"
+                      (click)="draft.description = option">{{ option }}</button>
+                  }
+                </div>
+              </fieldset>
               <label for="episode-description">¿Qué pasó?</label>
-              <textarea id="episode-description" name="description" [(ngModel)]="draft.description" rows="4" required></textarea>
+              <textarea id="episode-description" name="description" [(ngModel)]="draft.description" rows="3" maxlength="1000" required></textarea>
               <label for="episode-date">¿Cuándo pasó?</label>
               <input type="datetime-local" id="episode-date" name="occurredAt" [(ngModel)]="draft.occurredAt" required>
               @if (!draft.alertId) {
@@ -139,11 +149,33 @@
                   }
                 </div>
                 <input id="episode-duration" name="duration" type="number" min="1" step="1" [(ngModel)]="draft.durationMinutes">
+                @if (draft.durationEstimated) {
+                  <p class="answer-hint">Duración estimada entre la creación y el cierre de la alerta. Corrígela si la duración observada fue distinta.</p>
+                }
               }
+              <fieldset class="quick-answers">
+                <legend>Opciones de lo que ocurrió antes</legend>
+                <div class="actions">
+                  @for (option of options.trigger; track option) {
+                    <button type="button" class="secondary" [attr.aria-pressed]="draft.trigger === option"
+                      (click)="draft.trigger = draft.trigger === option ? '' : option">{{ option }}</button>
+                  }
+                </div>
+              </fieldset>
               <label for="episode-trigger">¿Qué ocurrió justo antes? (opcional)</label>
-              <input id="episode-trigger" name="trigger" [(ngModel)]="draft.trigger">
+              <input id="episode-trigger" name="trigger" [(ngModel)]="draft.trigger" maxlength="255">
+              <fieldset class="quick-answers">
+                <legend>Opciones de lo que ayudó</legend>
+                <div class="actions">
+                  @for (option of options.helped; track option) {
+                    <button type="button" class="secondary" [attr.aria-pressed]="draft.helped === option"
+                      (click)="draft.helped = draft.helped === option ? '' : option">{{ option }}</button>
+                  }
+                </div>
+              </fieldset>
               <label for="episode-helped">¿Qué ayudó? (opcional)</label>
-              <input id="episode-helped" name="helped" [(ngModel)]="draft.helped">
+              <input id="episode-helped" name="helped" [(ngModel)]="draft.helped" maxlength="255">
+              <p class="answer-hint">Puedes seleccionar, cambiar el texto o dejar estos datos sin completar.</p>
             }
             <div class="actions">
               @if (step() === 2) { <button type="button" class="secondary" (click)="step.set(1)">Volver</button> }
@@ -276,6 +308,9 @@
                 [childId]="childId" />
               @if (professional() && !record.reviewedAt) {
                 <button type="button" (click)="review(record)" [disabled]="busy()">Marcar como revisado</button>
+              }
+              @if (professional() && record.reviewedAt && reviewCount()) {
+                <button type="button" (click)="openNextPending()" [disabled]="busy()">Revisar siguiente pendiente · {{ reviewCount() }}</button>
               }
               }
             }

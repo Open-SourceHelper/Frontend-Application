@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, firstValueFrom, forkJoin, of } from 'rxjs';
 import { CrisisSeverity } from '../../domain/model/crisis-severity.enum';
+import { episodeOptions } from '../../domain/model/episode-options';
 import { Observation } from '../../domain/model/observation.entity';
 import { ClosedAlert, HistoryContextService } from '../../infrastructure/services/history-context.service';
 import { ObservationService } from '../../infrastructure/services/observation.service';
@@ -209,6 +210,7 @@ export class EpisodeHistory implements OnInit {
     { value: CrisisSeverity.Moderate, label: 'Moderada', face: '😟' },
     { value: CrisisSeverity.Severe, label: 'Severa', face: '😣' },
   ];
+  readonly options = episodeOptions;
   childId = '';
   draft = this.newDraft();
 
@@ -328,9 +330,12 @@ export class EpisodeHistory implements OnInit {
     if (alert) {
       const time = new Date(alert.createdAt);
       this.draft.occurredAt = this.localDate(time);
-      this.draft.description = alert.description;
+      this.draft.description = alert.description.trim() || 'Alerta de cuidado cerrada';
       this.draft.alertId = alert.id;
-      this.draft.durationMinutes = Math.max(1, Math.round((Date.parse(alert.closedAt) - time.getTime()) / 60000));
+      const elapsed = Date.parse(alert.closedAt) - time.getTime();
+      this.draft.durationMinutes = Number.isFinite(elapsed) && elapsed >= 0
+        ? Math.max(1, Math.round(elapsed / 60000)) : null;
+      this.draft.durationEstimated = this.draft.durationMinutes !== null;
       this.draft.crisis = true;
     }
     this.error.set('');
@@ -343,7 +348,9 @@ export class EpisodeHistory implements OnInit {
     if (this.busy() || !user || this.professional()) return;
     const draft = this.draft;
     const time = new Date(draft.occurredAt);
-    if (!draft.description.trim() || !Number.isFinite(time.getTime()) || time.getTime() > Date.now()
+    if (!draft.description.trim() || draft.description.length > 1000
+      || draft.trigger.length > 255 || draft.helped.length > 255
+      || !Number.isFinite(time.getTime()) || time.getTime() > Date.now()
       || (draft.crisis && (!draft.severity || (draft.durationMinutes !== null
         && (!Number.isInteger(draft.durationMinutes) || draft.durationMinutes < 1))))) {
       this.error.set('Revisa la descripción, la fecha, la intensidad y la duración.');
@@ -418,6 +425,13 @@ export class EpisodeHistory implements OnInit {
     }
   }
 
+  openNextPending() {
+    if (this.busy() || !this.professional()) return;
+    this.selected.set(this.pendingReview()[0] ?? null);
+    this.error.set('');
+    this.message.set('');
+  }
+
   private async checkAccess() {
     const allowed = await firstValueFrom(this.context.canAccess(this.childId));
     this.denied.set(!allowed);
@@ -435,6 +449,7 @@ export class EpisodeHistory implements OnInit {
       id: crypto.randomUUID(), alertId: undefined as string | undefined,
       occurredAt: this.localDate(new Date()), description: '', crisis: false,
       severity: '' as CrisisSeverity | '', durationMinutes: null as number | null,
+      durationEstimated: false,
       trigger: '', helped: '',
     };
   }
