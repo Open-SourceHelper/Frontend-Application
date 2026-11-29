@@ -50,7 +50,7 @@ Se incluyen pruebas de registro, JWT, cierre de sesión, restauración de sesió
 
 ## Versión actual y código histórico
 
-La aplicación publicada ofrece cinco bounded contexts conectados a Spring Boot: BC01–BC05. El perfil personal muestra los datos de la cuenta y permite cerrar sesión; todavía no permite editarlos ni recuperar contraseñas. Los pacientes requieren autorización de la familia.
+La aplicación publicada ofrece cinco bounded contexts conectados a Spring Boot: BC01–BC05. El perfil personal permite consultar y editar nombres, apellidos y teléfono, además de cerrar sesión. El correo y el rol se mantienen sin cambios; la recuperación de contraseña queda aplazada. Los pacientes requieren autorización de la familia.
 
 Se conservan servicios y carpetas del prototipo anterior (`dashboard-reporting`, `subscription-payment`, servicios JSON Server y compatibilidad `public-demo`). No constituyen contextos adicionales de la versión entregada ni habilitan pagos. Las rutas IAM permiten únicamente las secciones integradas. Las propiedades `publicDemo`, `springDemoApi`, `evaluationApi` y el script `configure-render-demo.mjs` conservan nombres de compatibilidad; no permiten entrar sin cuenta. En Render `evaluationApi` apunta a Spring Boot; en local se utiliza el proxy del puerto 8080.
 
@@ -58,6 +58,10 @@ El calendario pertenece a BC05 y representa episodios registrados, no citas méd
 
 ### Pendientes del backlog
 
-US20 recuperación de contraseña; US21 edición del perfil personal; US33 evidencia visual de episodios; US36 exportación PDF del historial; US49 proveedor externo de notificaciones. US31 (aviso sonoro del temporizador) y US35/US45 (filtros completos y contrato de consultas) están parciales. Subir imágenes a actividades de BC04 no equivale a adjuntar evidencia a episodios de BC05.
+Se completaron US21 (edición de nombres, apellidos y teléfono de la cuenta), US33 (evidencia visual privada por episodio), US36 (PDF del historial para el psicólogo asignado), US31 (modo visual o sonido suave del temporizador) y US35/US45 (filtros REST y de interfaz por fechas, tipo, intensidad y revisión).
+
+Por decisión del equipo, quedan aplazadas US20 (recuperación de contraseña por correo) y US49 (proveedor externo de notificaciones de crisis). No hay sensores físicos ni módulo de citas.
+
+Las imágenes de BC05 se adjuntan desde Ver detalles del episodio y se conservan en la base de datos: cinco PNG/JPEG de hasta 2 MB y 12 megapíxeles por episodio. El PDF aplica los filtros de Buscar en el historial y admite hasta 1000 episodios por descarga. Los avisos de BC04 requieren mantener abierta la página; el sonido se habilita mediante una acción del usuario y puede depender del navegador. No funciona como alarma del sistema en segundo plano.
 
 La [verificación de entrega](https://github.com/Open-SourceHelper/Backend-Application/blob/main/docs/release-verification.md) relaciona los commits con las pruebas y respuestas de la API.
