@@ -1,5 +1,5 @@
 
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, switchMap, throwError } from 'rxjs';
 import { UserRole } from '../../domain/model/user-role.enum';
@@ -14,6 +14,11 @@ export interface AuthUser {
   isValidated: boolean;
   createdAt: string;
 }
+
+type CurrentUser = Omit<AuthUser, 'password'> & {
+  publicDemo?: true;
+  localSpring?: { childId: string; profile: string; evaluation?: true };
+};
 
 export interface SignInRequest {
   email: string;
@@ -54,6 +59,13 @@ export class AuthService {
     );
   }
 
+  signInForDemo(profile = 'familia'): Observable<AuthUser> {
+    if (environment.production) {
+      return throwError(() => new Error('La demostración solo está disponible en desarrollo.'));
+    }
+    return this.signIn({ email: profile + '@bc05.example', password: 'KinemoDemo05!' });
+  }
+
   signUp(data: SignUpRequest): Observable<AuthUser> {
     const params = new HttpParams().set('email', data.email);
 
@@ -79,23 +91,63 @@ export class AuthService {
     );
   }
 
+  private readonly session = signal(this.readSession());
+
   signOut(): void {
     sessionStorage.removeItem('kinemo-user');
+    this.session.set(null);
   }
 
   saveSession(user: AuthUser): void {
     const { password, ...safeUser } = user;
 
-    sessionStorage.setItem(
-      'kinemo-user',
-      JSON.stringify(safeUser)
-    );
+    this.persistSession(safeUser);
   }
 
-  getCurrentUser(): Omit<AuthUser, 'password'> | null {
+  startLocalSpringDemo(id: string, profile: string, role: UserRole, childId: string): void {
+    if (environment.production) return;
+    this.persistSession({
+      id, role, isValidated: true, email: profile + '@kinemo.example',
+      createdAt: new Date().toISOString(),
+      localSpring: { childId, profile },
+    });
+  }
+
+  startEvaluation(id: string, profile: string, role: UserRole, childId: string): void {
+    this.signOut();
+    this.session.set({
+      id, role, isValidated: true, email: profile + '@kinemo.example',
+      createdAt: new Date().toISOString(),
+      localSpring: { childId, profile, evaluation: true },
+    });
+  }
+
+  startPublicDemo(): void {
+    if (!environment.publicDemo) return;
+    this.persistSession({
+      id: 'public-demo',
+      email: 'visitante@kinemo.example',
+      role: UserRole.PARENT,
+      isValidated: true,
+      createdAt: new Date().toISOString(),
+      publicDemo: true,
+    });
+  }
+
+  private persistSession(user: CurrentUser): void {
+    sessionStorage.setItem('kinemo-user', JSON.stringify(user));
+    this.session.set(user);
+  }
+
+  getCurrentUser(): CurrentUser | null {
+    return this.session();
+  }
+
+  private readSession(): CurrentUser | null {
     const stored = sessionStorage.getItem('kinemo-user');
 
-    return stored ? JSON.parse(stored) : null;
+    const user: CurrentUser | null = stored ? JSON.parse(stored) : null;
+    return environment.production ? null : user;
   }
 
   isAuthenticated(): boolean {
@@ -121,7 +173,7 @@ export class AuthService {
   logout(): void {
     const user = this.getCurrentUser();
 
-    if (!user) {
+    if (!user || user.publicDemo || user.localSpring) {
       this.signOut();
       return;
     }

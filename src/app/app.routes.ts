@@ -1,5 +1,31 @@
 
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateChildFn, Router, Routes } from '@angular/router';
+import { environment } from '../environments/environment';
+import { AuthService } from './identity-access/infrastructure/services/auth.service';
+import { UserRole } from './identity-access/domain/model/user-role.enum';
+
+const requireSession: CanActivateChildFn = (route, state) => {
+  const auth = inject(AuthService);
+  const user = auth.getCurrentUser();
+  if (user && route.routeConfig?.path === 'observations/calendar'
+    && (!user.localSpring || user.role !== UserRole.PSYCHOLOGIST)) {
+    return inject(Router).createUrlTree(['/observations']);
+  }
+  if (user?.localSpring) {
+    const localPaths = ['observations', 'observations/new', 'observations/calendar', 'profile', 'crisis-alerts', 'clinical-guidance-routine-management'];
+    if (user.role !== UserRole.PSYCHOLOGIST) localPaths.push('child-profile', 'clinical-profile');
+    if (user.role === UserRole.PARENT) localPaths.push('care-networks/:careNetworkId');
+    if (!route.pathFromRoot.some(segment => localPaths.includes(segment.routeConfig?.path ?? ''))) {
+      return inject(Router).createUrlTree([user.localSpring.evaluation ? '/login' : '/backend-local']);
+    }
+  }
+  if (auth.isAuthenticated()
+    || (!environment.production && route.routeConfig?.path === 'observations')) {
+    return true;
+  }
+  return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+};
 
 // Shared
 const pageNotFound = () =>
@@ -23,24 +49,31 @@ const acceptInvitation = () =>
   import('./child-profile-&-care-network-managment/presentation/views/care-network-invitation-accept/care-network-invitation-accept')
     .then((m) => m.CareNetworkInvitationAccept);
 
+// New BC03 - Crisis Alert Management
+const crisisAlerts = () =>
+  import('./crisis-alert/presentation/views/crisis-alert-list')
+    .then((m) => m.CrisisAlertList);
+
 // BC04 - Routine & Activity Management
 const routineActivityRoutes = () =>
   import('./routine-activity/routine-activity.routes')
     .then((m) => m.routineActivityRoutes);
 
-// BC05 - Clinical Guidance Management
+// Clinical Guidance Management (migrates to BC04)
 const clinicalGuidance = () =>
   import('./clinical-guidance/presentation/views/clinical-guideline-list/clinical-guideline-list')
     .then((m) => m.ClinicalGuidelineList);
 
-// BC06 - Observation & Crisis Management
-const observationList = () =>
-  import('./observation-crisis/presentation/pages/observation-list.component')
-    .then((m) => m.ObservationListComponent);
+// BC04 - Clinical Guidance & Routine Management
+const guidanceRoutineRoutes = () =>
+  import('./clinical-guidance-routine-management/clinical-guidance-routine-management.routes')
+    .then((m) => m.CLINICAL_GUIDANCE_ROUTINE_MANAGEMENT_ROUTES);
 
-const observationForm = () =>
-  import('./observation-crisis/presentation/pages/observation-form.component')
-    .then((m) => m.ObservationFormComponent);
+
+// BC05 - Observation & Crisis History Management
+const episodeHistory = () =>
+  import('./observation-crisis-history/presentation/pages/episode-history')
+    .then((m) => m.EpisodeHistory);
 
 // BC07 - Dashboard & Reporting
 const dashboardReporting = () =>
@@ -56,8 +89,23 @@ const baseTitle = 'Kinemo';
 
 export const routes: Routes = [
   {
+    path: 'evaluacion',
+    redirectTo: 'login',
+    pathMatch: 'full',
+  },
+  ...(environment.production ? [] : [{
+    path: 'backend-local',
+    loadComponent: () =>
+      import('./shared/presentation/views/local-api/local-api').then(m => m.LocalApi),
+    title: baseTitle + ' - API local',
+  }]),
+  {
     path: '',
-    redirectTo: '/child-profile',
+    redirectTo: () => {
+      const user = inject(AuthService).getCurrentUser();
+      if (!user) return '/login';
+      return user.localSpring ? '/observations' : '/child-profile';
+    },
     pathMatch: 'full'
   },
 
@@ -75,78 +123,109 @@ export const routes: Routes = [
         .then((m) => m.Register)
   },
   {
-    path: 'profile',
-    loadComponent: () =>
-      import('./identity-access/presentation/views/profile')
-        .then((m) => m.Profile)
-  },
-  {
     path: 'forgot-password',
     loadComponent: () =>
       import('./identity-access/presentation/views/forgot-password')
         .then((m) => m.ForgotPassword)
   },
 
-  // BC02 - Child Profile & Care Network Management
-  {
-    path: 'child-profile',
-    loadComponent: child,
-    title: `${baseTitle} - Child Profile`
-  },
-  {
-    path: 'clinical-profile',
-    loadComponent: clinical,
-    title: `${baseTitle} - Clinical Profile`
-  },
   {
     path: 'care-networks/invitations/accept/:invitationId',
     loadComponent: acceptInvitation,
     title: `${baseTitle} - Aceptar Invitación`
   },
-  {
-    path: 'care-networks/:careNetworkId',
-    loadComponent: careNetwork,
-    title: `${baseTitle} - Red de Cuidado`
-  },
 
-  // BC04 - Routine & Activity Management
-  {
-    path: 'routine-activity',
-    loadChildren: routineActivityRoutes,
-    title: `${baseTitle} - Rutinas`
-  },
 
-  // BC05 - Clinical Guidance Management
   {
-    path: 'clinical-guidance',
-    loadComponent: clinicalGuidance,
-    title: `${baseTitle} - Orientaciones Clínicas`
-  },
+    path: '',
+    loadComponent: () => import('./shared/presentation/components/layout/layout').then(m => m.Layout),
+    canActivateChild: [requireSession],
+    children: [
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./identity-access/presentation/views/profile')
+            .then((m) => m.Profile)
+      },
 
-  // BC06 - Observation & Crisis Management
-  {
-    path: 'observations/new',
-    loadComponent: observationForm,
-    title: `${baseTitle} - Registrar observación`
-  },
-  {
-    path: 'observations',
-    loadComponent: observationList,
-    title: `${baseTitle} - Observaciones y crisis`
-  },
 
-  // BC07 - Dashboard & Reporting
-  {
-    path: 'children/:childId',
-    loadChildren: dashboardReporting,
-    title: `${baseTitle} - Dashboard y Reportes`
-  },
+      // BC02 - Child Profile & Care Network Management
+      {
+        path: 'child-profile',
+        loadComponent: child,
+        title: `${baseTitle} - Child Profile`
+      },
+      {
+        path: 'clinical-profile',
+        loadComponent: clinical,
+        title: `${baseTitle} - Clinical Profile`
+      },
+      {
+        path: 'care-networks/:careNetworkId',
+        loadComponent: careNetwork,
+        title: `${baseTitle} - Red de Cuidado`
+      },
 
-  // BC08 - Subscription & Payment Management
-  {
-    path: 'subscription-payment',
-    loadChildren: subscriptionPaymentRoutes,
-    title: `${baseTitle} - Suscripción`
+      // New BC03 - Crisis Alert Management
+      {
+        path: 'crisis-alerts',
+        loadComponent: crisisAlerts,
+        title: `${baseTitle} - Alertas de crisis`
+      },
+
+      // BC04 - Routine & Activity Management
+      {
+        path: 'routine-activity',
+        loadChildren: routineActivityRoutes,
+        title: `${baseTitle} - Rutinas`
+      },
+
+      // Clinical Guidance Management (migrates to BC04)
+      {
+        path: 'clinical-guidance',
+        loadComponent: clinicalGuidance,
+        title: `${baseTitle} - Orientaciones Clínicas`
+      },
+
+      // BC04 - Clinical Guidance & Routine Management
+      {
+        path: 'clinical-guidance-routine-management',
+        loadChildren: guidanceRoutineRoutes,
+        title: `${baseTitle} - Orientaciones Clínicas y Rutinas`
+      },
+
+      // BC05 - Observation & Crisis History Management
+      {
+        path: 'observations/calendar',
+        loadComponent: episodeHistory,
+        data: { calendar: true },
+        title: `${baseTitle} - Calendario de episodios`,
+      },
+      {
+        path: 'observations/new',
+        loadComponent: episodeHistory,
+        title: `${baseTitle} - Registrar observación`
+      },
+      {
+        path: 'observations',
+        loadComponent: episodeHistory,
+        title: `${baseTitle} - Historial de episodios`
+      },
+
+      // BC07 - Dashboard & Reporting
+      {
+        path: 'children/:childId',
+        loadChildren: dashboardReporting,
+        title: `${baseTitle} - Dashboard y Reportes`
+      },
+
+      // BC08 - Subscription & Payment Management
+      {
+        path: 'subscription-payment',
+        loadChildren: subscriptionPaymentRoutes,
+        title: `${baseTitle} - Suscripción`
+      },
+    ],
   },
 
   // Page Not Found

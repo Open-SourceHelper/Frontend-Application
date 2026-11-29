@@ -4,12 +4,20 @@
     <mat-card-header>
       <mat-card-title>Mi perfil</mat-card-title>
       <mat-card-subtitle>
-        Consulta y actualiza tus datos personales
+        {{ springProfile ? 'Datos de tu cuenta' : 'Consulta y actualiza tus datos personales' }}
       </mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
-      <form *ngIf="profile" (ngSubmit)="saveProfile()">
+      @if (springProfile) {
+        <dl class="account-details">
+          <dt>Correo electrónico</dt>
+          <dd>{{ email }}</dd>
+          <dt>Rol</dt>
+          <dd>{{ role }}</dd>
+        </dl>
+      } @else {
+      <form *ngIf="profile() as profile" #profileForm="ngForm" (ngSubmit)="saveProfile()">
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Nombres</mat-label>
@@ -44,9 +52,16 @@
         </p>
 
         <button mat-flat-button type="submit"
-                class="save-button" [disabled]="loading()">
+                class="save-button" [disabled]="loading() || profileForm.invalid">
           {{ loading() ? 'Guardando...' : 'Guardar cambios' }}
         </button>
+      </form>
+      <section class="profile-plan" aria-labelledby="profile-plan-title">
+        <h2 id="profile-plan-title">Mi plan</h2>
+        <p role="status">{{ planName() }}</p>
+        <a mat-stroked-button routerLink="/subscription-payment/plans">Ver planes</a>
+      </section>
+      }
         <button
           mat-stroked-button
           type="button"
@@ -56,7 +71,6 @@
           Cerrar sesión
         </button>
 
-      </form>
 
       <p *ngIf="errorMessage()" class="error-message">
         {{ errorMessage() }}
