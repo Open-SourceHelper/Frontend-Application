@@ -41,4 +41,3 @@ describe('ClinicalForm selections', () => {
     expect(form.form.controls.triggersOther.valid).toBeTrue();
   });
 });
-
