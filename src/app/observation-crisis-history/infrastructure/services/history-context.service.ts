@@ -26,7 +26,7 @@ export class HistoryContextService {
 
   readonly roles = UserRole;
 
-  readonly demo = !environment.production;
+  get demo() { return !environment.production && !this.spring.session?.localSpring?.iam; }
   private selection?: { accountId: string; childId: string };
 
   rememberedPatient(): string | undefined {
@@ -36,6 +36,7 @@ export class HistoryContextService {
   rememberPatient(childId: string): void {
     const user = this.spring.session;
     if (user) this.selection = { accountId: user.id, childId };
+    if (user?.localSpring?.iam) this.spring.selectChild(childId);
   }
 
   signInForDemo(profile: string) {
@@ -57,6 +58,9 @@ export class HistoryContextService {
   availableChildren() {
     const user = this.spring.session;
     if (user?.localSpring) {
+      if (user.localSpring.iam) return this.spring.request<{ id: number; firstName: string; lastName: string }[]>(
+        'GET', '/children/accessible',
+      ).pipe(map(children => children.map(child => ({ ...child, id: String(child.id) }))));
       const id = user.localSpring.childId;
       const fallback = [{ id, firstName: 'Perfil infantil', lastName: id }];
       if (user.role === UserRole.PSYCHOLOGIST) {

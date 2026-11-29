@@ -11,7 +11,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { environment } from '../../../../environments/environment';
-import { LocalSpringApi, localAccounts } from '../../../shared/infrastructure/local-spring-api';
 import { AuthService } from '../../infrastructure/services/auth.service';
 
 @Component({
@@ -36,8 +35,8 @@ export class Login {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  private readonly springApi = inject(LocalSpringApi);
-  readonly localBackend = !environment.production;
+  readonly notice = this.route.snapshot.queryParamMap.has('expired') ? 'Tu sesión terminó. Inicia sesión nuevamente.'
+    : this.route.snapshot.queryParamMap.has('registered') ? 'Cuenta creada. Ya puedes iniciar sesión.' : '';
   email = '';
   password = '';
 
@@ -60,39 +59,16 @@ export class Login {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    if (environment.production) {
-      const account = localAccounts.find(item => item.email === email.toLowerCase());
-      if (!account) {
-        this.loading.set(false);
-        this.errorMessage.set('Correo o contraseña incorrectos.');
-        return;
-      }
-      this.springApi.signInForEvaluation(account.id, this.password).subscribe({
-        next: () => {
-          this.password = '';
-          this.loading.set(false);
-          void this.router.navigate(['/observations']);
-        },
-        error: error => {
-          this.loading.set(false);
-          this.errorMessage.set(error instanceof HttpErrorResponse && error.status === 401
-            ? 'Correo o contraseña incorrectos.'
-            : 'No pudimos conectar con Kinemo. Intenta de nuevo.');
-        }
-      });
-      return;
-    }
-
     this.authService.signIn({ email, password: this.password }).subscribe({
       next: user => {
-        this.authService.saveSession(user);
-        this.authService.startSession(user);
+        this.password = '';
         this.loading.set(false);
         this.openWorkspace();
       },
       error: error => {
         this.errorMessage.set(
-          error.message || 'No se pudo iniciar sesión'
+          error instanceof HttpErrorResponse ? error.status === 401 ? 'Correo o contraseña incorrectos.'
+            : 'No pudimos conectar con Kinemo. Intenta nuevamente.' : error.message || 'No se pudo iniciar sesión'
         );
         this.loading.set(false);
       }
@@ -104,7 +80,8 @@ export class Login {
     if (destination?.startsWith('/') && !destination.startsWith('//')) {
       void this.router.navigateByUrl(destination);
     } else {
-      void this.router.navigate(['/child-profile']);
+      const user = this.authService.getCurrentUser();
+      void this.router.navigate([user?.role === 'PARENT' ? '/child-profile' : user?.role === 'CAREGIVER' ? '/my-care' : '/observations']);
     }
   }
 }

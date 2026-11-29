@@ -47,6 +47,7 @@ export class Layout {
 
 
   readonly options = [
+    { link: '/my-care', label: { es: 'Mis vinculaciones', en: 'My connections' }, icon: 'diversity_1' },
     // BC02 - Child Profile & Care Network Management
     { link: '/child-profile', label: { es: 'Perfil infantil', en: 'Child profile' }, icon: 'child_care' },
     { link: '/clinical-profile', label: { es: 'Perfil clínico', en: 'Clinical profile' }, icon: 'health_and_safety' },
@@ -71,6 +72,8 @@ export class Layout {
     const user = this.localSession();
     if (!user) return this.options.filter(option => option.link !== '/observations/calendar');
     return this.options.filter(option => {
+      if (option.link === '/my-care') return true;
+      if (!user.localSpring?.childId && !['/child-profile', '/observations', '/observations/calendar'].includes(option.link)) return false;
       if (option.link === '/observations/calendar') return user.role === UserRole.PSYCHOLOGIST;
       if (option.link === '/observations' || option.link === '/clinical-guidance-routine-management') return true;
       if (option.link === '/care-networks/1') return user.role === UserRole.PARENT;
@@ -87,7 +90,6 @@ export class Layout {
   };
 
   leaveSession(): void {
-    this.spring.clearEvaluation();
     this.auth.logout();
     void this.router.navigate(['/login']);
   }

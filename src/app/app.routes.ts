@@ -4,27 +4,31 @@ import { CanActivateChildFn, Router, Routes } from '@angular/router';
 import { environment } from '../environments/environment';
 import { AuthService } from './identity-access/infrastructure/services/auth.service';
 import { UserRole } from './identity-access/domain/model/user-role.enum';
+import { map } from 'rxjs';
 
 import { ProfessionalAlertInbox } from './crisis-alert/application/professional-alert-inbox.service';
 
 const requireSession: CanActivateChildFn = (route, state) => {
   const auth = inject(AuthService);
   const user = auth.getCurrentUser();
+  if (user?.localSpring?.iam && !auth.sessionVerified()) {
+    const router = inject(Router);
+    return auth.ensureSession().pipe(map(valid => valid ? true : router.createUrlTree(['/login'])));
+  }
   if (user?.role === UserRole.PSYCHOLOGIST && inject(ProfessionalAlertInbox).hasPending()) return false;
   if (user && route.routeConfig?.path === 'observations/calendar'
     && (!user.localSpring || user.role !== UserRole.PSYCHOLOGIST)) {
     return inject(Router).createUrlTree(['/observations']);
   }
   if (user?.localSpring) {
-    const localPaths = ['observations', 'observations/new', 'observations/calendar', 'profile', 'crisis-alerts', 'clinical-guidance-routine-management'];
+    const localPaths = ['observations', 'observations/new', 'observations/calendar', 'profile', 'my-care', 'crisis-alerts', 'clinical-guidance-routine-management'];
     if (user.role !== UserRole.PSYCHOLOGIST) localPaths.push('child-profile', 'clinical-profile');
     if (user.role === UserRole.PARENT) localPaths.push('care-networks/:careNetworkId');
     if (!route.pathFromRoot.some(segment => localPaths.includes(segment.routeConfig?.path ?? ''))) {
-      return inject(Router).createUrlTree([user.localSpring.evaluation ? '/login' : '/backend-local']);
+      return inject(Router).createUrlTree(['/my-care']);
     }
   }
-  if (auth.isAuthenticated()
-    || (!environment.production && route.routeConfig?.path === 'observations')) {
+  if (auth.isAuthenticated()) {
     return true;
   }
   return inject(Router).createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
@@ -96,18 +100,12 @@ export const routes: Routes = [
     redirectTo: 'login',
     pathMatch: 'full',
   },
-  ...(environment.production ? [] : [{
-    path: 'backend-local',
-    loadComponent: () =>
-      import('./shared/presentation/views/local-api/local-api').then(m => m.LocalApi),
-    title: baseTitle + ' - API local',
-  }]),
   {
     path: '',
     redirectTo: () => {
       const user = inject(AuthService).getCurrentUser();
       if (!user) return '/login';
-      return user.localSpring ? '/observations' : '/child-profile';
+      return user.role === UserRole.PARENT ? '/child-profile' : user.role === UserRole.CAREGIVER ? '/my-care' : '/observations';
     },
     pathMatch: 'full'
   },
@@ -127,9 +125,8 @@ export const routes: Routes = [
   },
   {
     path: 'forgot-password',
-    loadComponent: () =>
-      import('./identity-access/presentation/views/forgot-password')
-        .then((m) => m.ForgotPassword)
+    redirectTo: 'login',
+    pathMatch: 'full',
   },
 
   {
@@ -144,6 +141,11 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/presentation/components/layout/layout').then(m => m.Layout),
     canActivateChild: [requireSession],
     children: [
+      {
+        path: 'my-care',
+        loadComponent: () => import('./identity-access/presentation/views/account-workspace').then(m => m.AccountWorkspace),
+        title: baseTitle + ' - Mis vinculaciones',
+      },
       {
         path: 'profile',
         loadComponent: () =>

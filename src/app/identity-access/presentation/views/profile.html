@@ -11,6 +11,8 @@
     <mat-card-content>
       @if (springProfile) {
         <dl class="account-details">
+          @if (name) { <dt>Nombre</dt><dd>{{ name }}</dd> }
+          @if (phone) { <dt>Teléfono</dt><dd>{{ phone }}</dd> }
           <dt>Correo electrónico</dt>
           <dd>{{ email }}</dd>
           <dt>Rol</dt>

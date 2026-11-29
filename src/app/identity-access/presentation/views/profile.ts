@@ -49,6 +49,8 @@ export class Profile implements OnInit {
   readonly profile = signal<UserProfileData | null>(null);
   springProfile = false;
   email = '';
+  name = '';
+  phone = '';
   role = '';
 
   loading = signal(false);
@@ -66,6 +68,8 @@ export class Profile implements OnInit {
     }
 
     this.email = user.email;
+    this.name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    this.phone = user.phone ?? '';
     this.role = {
       PARENT: 'Padre, madre o tutor',
       CAREGIVER: 'Cuidador',

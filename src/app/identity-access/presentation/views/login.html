@@ -55,7 +55,7 @@
           </button>
         </mat-form-field>
 
-        @if (localBackend) { <p><a routerLink="/forgot-password">¿Olvidaste tu contraseña?</a></p> }
+        @if (notice) { <p role="status">{{ notice }}</p> }
 
         <p *ngIf="errorMessage()" class="error-message" role="alert">
           {{ errorMessage() }}
@@ -73,10 +73,7 @@
       </form>
     </mat-card-content>
 
-    @if (localBackend) {
-      <p class="register-link"><a routerLink="/backend-local">Probar con el backend local</a></p>
       <p class="register-link"><a routerLink="/register">Crear cuenta</a></p>
-    }
 
     </mat-card>
   </div>

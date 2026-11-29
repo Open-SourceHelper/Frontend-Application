@@ -1,7 +1,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { Child } from '../../domain/model/child.entity';
 import { ChildResource } from '../responses/child-response';
 import { ChildAssembler } from '../assemblers/child-assembler';
@@ -35,6 +35,7 @@ export class ChildService {
   getAll(): Observable<Child[]> {
     const user = this.spring.session;
     if (user?.localSpring) {
+      if (user.localSpring.iam) return this.spring.request<SpringChild[]>('GET', '/children/accessible').pipe(map(items => items.map(toChild)));
       if (user.role === UserRole.PARENT) {
         return this.spring.request<SpringChild[]>('GET', '/children').pipe(map(items => items.map(toChild)));
       }
@@ -68,7 +69,7 @@ export class ChildService {
     child: Child
   ): Observable<Child> {
     if (this.spring.session) {
-      return this.spring.request<SpringChild>('POST', '/children', childPayload(child)).pipe(map(toChild));
+      return this.spring.request<SpringChild>('POST', '/children', childPayload(child)).pipe(map(toChild), tap(child => this.spring.selectChild(child.id)));
     }
     const resource =
       ChildAssembler.toResourceFromEntity(child);

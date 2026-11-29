@@ -43,7 +43,7 @@
             <a mat-menu-item routerLink="/profile">
               <mat-icon>person</mat-icon>{{ labels[language()].profile }}
             </a>
-            @if (user.localSpring && !user.localSpring.evaluation) {
+            @if (user.localSpring && !user.localSpring.evaluation && !user.localSpring.iam) {
               <a mat-menu-item routerLink="/backend-local">
                 <mat-icon>science</mat-icon>{{ language() === 'es' ? 'Prueba local' : 'Local test' }}
               </a>
