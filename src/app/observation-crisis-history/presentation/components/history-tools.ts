@@ -28,6 +28,7 @@ import {episodePath, SpringEpisode, toObservation} from '../../infrastructure/re
 export class HistoryTools implements OnChanges, OnDestroy {
   private readonly api=inject(LocalSpringApi);
   @Input({required:true}) childId=''; @Input() professional=false;
+  @Input() refreshKey: readonly Observation[]=[];
   @Output() results=new EventEmitter<Observation[]|null>();
   from='';to='';type='all';severity='';reviewed='';
   readonly busy=signal(false);readonly error=signal('');readonly message=signal('');

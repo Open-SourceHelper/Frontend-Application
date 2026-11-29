@@ -250,7 +250,7 @@
           }
         </section>
         </div>
-        @if (spring && !publicDemo) { <app-history-tools [childId]="childId" [professional]="professional()" (results)="advancedResults.set($event); month.set(''); filter.set('all')" /> }
+        @if (spring && !publicDemo) { <app-history-tools [childId]="childId" [refreshKey]="records()" [professional]="professional()" (results)="advancedResults.set($event); month.set(''); filter.set('all')" /> }
         <h2 #timelineTitle tabindex="-1" class="timeline-title">Línea de tiempo</h2>
         @if (advancedResults() === null) { <div class="actions filters" aria-label="Filtrar historial">
           <button type="button" class="secondary" [attr.aria-pressed]="filter() === 'all'" (click)="filter.set('all')">Todos</button>
