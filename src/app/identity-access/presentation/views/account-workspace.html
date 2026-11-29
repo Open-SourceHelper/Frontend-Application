@@ -1,0 +1,45 @@
+<section class="workspace" aria-labelledby="workspace-title">
+  <header><p class="eyebrow">Tu red en Kinemo</p><h1 id="workspace-title">Mis vinculaciones</h1>
+    <p>{{ family ? 'Organiza los perfiles infantiles y las personas que los acompañan.' : caregiver ? 'Acepta las invitaciones de las familias y elige el perfil que vas a acompañar.' : 'Aquí aparecen los pacientes que sus familias te han autorizado a acompañar.' }}</p>
+  </header>
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (message()) { <p role="status" class="success">{{ message() }}</p> }
+  @if (busy()) { <p role="status">Actualizando vinculaciones…</p> }
+  <button type="button" (click)="refresh()" [disabled]="busy()">Actualizar vinculaciones</button>
+  <article>
+    <h2>{{ family ? 'Perfiles infantiles' : 'Perfiles vinculados' }}</h2>
+    @if (children().length) {
+      <label for="linked-child">¿Con quién quieres trabajar?</label>
+      <select id="linked-child" [(ngModel)]="childId" (change)="selectChild()" [disabled]="busy()">
+        @for (child of children(); track child.id) { <option [value]="child.id">{{ child.firstName }} {{ child.lastName }}</option> }
+      </select>
+      <p>El perfil elegido se utilizará al abrir las otras secciones.</p>
+      <div class="actions">
+        <a routerLink="/observations" [queryParams]="{ childId }">Abrir historial</a>
+        @if (family) { <a [routerLink]="'/care-networks/' + childId">Invitar y administrar cuidadores</a> }
+      </div>
+    } @else if (!busy()) {
+      <p>{{ family ? 'Registra el primer perfil infantil para comenzar.' : caregiver ? 'Todavía no tienes perfiles autorizados. La familia debe invitarte con el correo de tu cuenta.' : 'Todavía no tienes pacientes vinculados. La familia puede autorizarte utilizando el correo de tu cuenta.' }}</p>
+    }
+    @if (family) { <p><a routerLink="/child-profile">Registrar o consultar perfiles infantiles</a></p> }
+  </article>
+  @if (caregiver) {
+    <article><h2>Invitaciones pendientes</h2>
+      @for (invitation of invitations(); track invitation.invitationId) {
+        <div class="person"><strong>{{ invitation.childName }}</strong><button type="button" (click)="accept(invitation)" [disabled]="busy()">Aceptar invitación</button></div>
+      } @empty { @if (!busy()) { <p>No tienes invitaciones pendientes.</p> } }
+    </article>
+  }
+  @if (family && childId) {
+    <article><h2>Profesionales de psicología</h2><p>Autoriza una cuenta registrada para que pueda consultar el historial y realizar el seguimiento de este perfil.</p>
+      <form (ngSubmit)="linkProfessional()"><label for="professional-email">Correo del profesional</label>
+        <input id="professional-email" name="professionalEmail" type="email" [(ngModel)]="email" maxlength="254" required [disabled]="busy()">
+        <button type="submit" [disabled]="busy() || !email.trim()">Autorizar profesional</button>
+      </form>
+      @for (professional of professionals(); track professional.id) {
+        <div class="person"><div><strong>{{ professional.name }}</strong><p>{{ professional.email }}</p></div>
+          <button type="button" (click)="unlink(professional)" [disabled]="busy()">Retirar autorización</button></div>
+      } @empty { @if (!busy()) { <p>No hay profesionales autorizados para este perfil.</p> } }
+    </article>
+  }
+</section>

@@ -314,6 +314,7 @@ export class EpisodeHistory implements OnInit {
       ]));
       this.records.set(records.sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt)));
       this.alerts.set(alerts);
+      this.context.rememberPatient(this.childId);
     } catch (error) {
       if (error instanceof HttpErrorResponse && [401, 403].includes(error.status)) {
         this.denied.set(true);

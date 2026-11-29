@@ -16,26 +16,26 @@
           <mat-form-field appearance="outline">
             <mat-label>Nombres</mat-label>
             <input matInput name="firstName"
-                   [(ngModel)]="firstName" required />
+                   [(ngModel)]="firstName" required maxlength="80" autocomplete="given-name" />
           </mat-form-field>
 
           <mat-form-field appearance="outline">
             <mat-label>Apellidos</mat-label>
             <input matInput name="lastName"
-                   [(ngModel)]="lastName" required />
+                   [(ngModel)]="lastName" required maxlength="80" autocomplete="family-name" />
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Teléfono (opcional)</mat-label>
           <input matInput name="phone" type="tel"
-                 [(ngModel)]="phone" />
+                 [(ngModel)]="phone" maxlength="30" autocomplete="tel" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Correo electrónico</mat-label>
           <input matInput type="email" name="email"
-                 [(ngModel)]="email" required />
+                 [(ngModel)]="email" required maxlength="254" autocomplete="email" />
           <mat-icon matPrefix>email</mat-icon>
         </mat-form-field>
 
@@ -52,7 +52,8 @@
           <mat-label>Contraseña</mat-label>
           <input matInput name="password"
                  [type]="hidePassword() ? 'password' : 'text'"
-                 [(ngModel)]="password" required />
+                 [(ngModel)]="password" required minlength="10" maxlength="72" autocomplete="new-password" />
+          <mat-hint>Al menos 10 caracteres.</mat-hint>
           <button mat-icon-button matSuffix type="button"
                   (click)="hidePassword.set(!hidePassword())">
             <mat-icon>
@@ -64,10 +65,10 @@
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Confirmar contraseña</mat-label>
           <input matInput type="password" name="confirmPassword"
-                 [(ngModel)]="confirmPassword" required />
+                 [(ngModel)]="confirmPassword" required maxlength="72" autocomplete="new-password" />
         </mat-form-field>
 
-        <p *ngIf="errorMessage()" class="error-message">
+        <p *ngIf="errorMessage()" class="error-message" role="alert">
           {{ errorMessage() }}
         </p>
 

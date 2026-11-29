@@ -1,80 +1,49 @@
-# FrontendApplicationOP
+# Kinemo Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Aplicación Angular conectada a Spring Boot mediante registro e inicio de sesión IAM.
 
-## Development server
+## Ejecutar localmente
 
-To start a local development server, run:
+Requisitos: Node.js y la API de Kinemo ejecutándose en el puerto 8080.
 
-```bash
-ng serve
-```
+    npm ci
+    npm start
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abra http://localhost:4200. El proxy local dirige /api/v1 al backend. Si se generó previamente public/kinemo-runtime.json para otro entorno, ejecute el configurador sin las variables de Render para volver al proxy local:
 
-## Code scaffolding
+    node scripts/configure-render-demo.mjs
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+En PowerShell, elimine KINEMO_EVALUATION_API_BASE del entorno de esa terminal antes de ejecutar el configurador cuando quiera utilizar el proxy local.
 
-```bash
-ng generate component component-name
-```
+## Primer uso
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+1. Pulse Crear cuenta y registre sus datos, correo, contraseña y rol.
+2. Inicie sesión con esa cuenta. No hay tres credenciales predeterminadas.
+3. La familia registra el perfil infantil.
+4. Invita al cuidador desde Red de cuidado; el cuidador acepta en Mis vinculaciones.
+5. La familia autoriza la cuenta del psicólogo desde Mis vinculaciones.
 
-```bash
-ng generate --help
-```
+Mis vinculaciones permite elegir el perfil que se utilizará en las otras secciones. El psicólogo consulta los pacientes autorizados con sus nombres, episodios, calendario y pautas. Los nuevos usuarios empiezan sin pacientes ni datos de ejemplo.
 
-## Building
+El frontend envía las contraseñas únicamente al registro o al inicio de sesión. Conserva el JWT en sessionStorage para mantener la sesión al recargar la misma pestaña, comprueba la sesión restaurada con el backend y la borra al cerrar sesión o recibir un 401. No guarda contraseñas.
 
-To build the project run:
+## Render
 
-```bash
-ng build
-```
+Configure KINEMO_EVALUATION_API_BASE con el origen HTTPS de su backend.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+    npm ci && npm run build:render
 
-## Running unit tests
+Directorio de publicación: dist/frontend-application-OP/browser.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+La compilación genera public/kinemo-runtime.json a partir de las variables de Render. Esa configuración contiene solamente direcciones públicas; nunca claves JWT, contraseñas ni credenciales de base de datos.
 
-```bash
-ng test
-```
+Configure una reescritura /* → /index.html para las rutas de Angular.
 
-## Running end-to-end tests
+El backend debe tener IAM_JWT_SECRET, conexión PostgreSQL y EVAL_FRONTEND_ORIGIN con el origen exacto de este frontend. Actualice primero el backend y después el frontend.
 
-For end-to-end (e2e) testing, run:
+## Comprobaciones
 
-```bash
-ng e2e
-```
+    npm run build
+    npm test -- --watch=false --browsers=ChromeHeadless
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-LOGO CREATED WITH https://editor.method.ac/
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-
-## Prueba local con Spring Boot
-
-Arranca `Backend-Application` con el perfil `local` en el puerto 8080. En este frontend, ejecuta `npm ci` y `npm start`. En la pantalla de inicio de sesión, pulsa **Probar con el backend local**, o abre `http://localhost:4200/backend-local`.
-
-La vista usa el proxy de desarrollo de Angular para enviar `/api/v1` a Spring Boot. Elige **Familia**, **Cuidador** o **Psicóloga**. Las tres cuentas de prueba comparten el mismo perfil infantil de H2. Puedes crear y completar una rutina, cerrar una alerta, registrarla como episodio y revisarla con la cuenta profesional.
-
-La vista requiere la versión del backend con `GET /api/v1/local-demo/session`. Los datos de prueba se restablecen al reiniciar Spring Boot. Desde la vista local puedes abrir **Alertas de cuidado** e **Historial de episodios** en el menú habitual. Ambas pantallas consultan la API Spring Boot con la misma cuenta de prueba. La alerta cerrada abre el formulario del historial con su descripción, fecha e identificador. El historial muestra los registros, estadísticas y comentarios que devuelve Spring Boot.
-
-Desde ese menú también puedes usar **Perfil infantil**, **Perfil clínico**, **Red de cuidado** y **Orientaciones y rutinas** con Spring Boot. La familia administra el perfil y la red y puede crear rutinas. El cuidador autorizado consulta el perfil y completa actividades. La psicóloga puede publicar pautas, ver sus pacientes y revisar episodios. Una vez retirado el acceso del cuidador, Spring Boot bloquea las consultas al perfil, las rutinas y el historial.
-
-Desde **Rutinas**, la familia puede duplicar o archivar una rutina. En **Editar actividades** puede agregar actividades y subir apoyos visuales JPG o PNG. El cuidador autorizado puede abrir esos apoyos y usar el temporizador de transición.
-
-Las invitaciones se registran en la red de cuidado. Su aceptación con cuentas reales requiere IAM y correo verificado.
-
-## Evaluación en línea
-
-En el sitio estático de Render, selecciona la rama `master` y define `KINEMO_EVALUATION_API_BASE` con el origen HTTPS del Web Service que corre el perfil `evaluation`. Usa `npm ci && npm run build:render`, el directorio `dist/frontend-application-OP/browser` y el rewrite `/*` a `/index.html`.
-
-Abre `/login` y usa `familia@kinemo.example` (7001), `cuidador@kinemo.example` (7002) o `psicologa@kinemo.example` (7003) con la contraseña correspondiente configurada en el backend. Al recargar la página, vuelve a iniciar sesión. Los cambios se guardan en la base de datos del Web Service.
+Se incluyen pruebas de registro, JWT, cierre de sesión, restauración de sesión, formularios y los módulos BC03–BC05.
