@@ -116,10 +116,13 @@
                 @if (!publicDemo && activity.status === 'PENDING' && section !== 'edit') {
                   <details>
                     <summary>Temporizador de transición</summary>
-                    <form ngNativeValidate (ngSubmit)="configureTimer(routine, activity, timerMinutes.value)">
+                    <p>Los avisos funcionan mientras esta pantalla está abierta.</p>
+                    <button type="button" (click)="enableSound()">{{ soundReady() ? 'Sonido activado' : 'Activar sonido en este navegador' }}</button>
+                    <form ngNativeValidate (ngSubmit)="configureTimer(routine, activity, timerMinutes.value, timerMode.value === 'SOFT_SOUND' ? 'SOFT_SOUND' : 'VISUAL')">
                       <label>Minutos de transición
                         <input type="number" #timerMinutes [value]="activity.transitionMinutes" min="0" max="60" required>
                       </label>
+                      <label>Tipo de aviso <select #timerMode [value]="activity.alertType"><option value="VISUAL">Visual</option><option value="SOFT_SOUND">Visual y sonido suave</option></select></label>
                       <button>Guardar temporizador</button>
                     </form>
                     @if (activity.transitionMinutes > 0) {

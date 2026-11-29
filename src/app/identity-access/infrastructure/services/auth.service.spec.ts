@@ -49,6 +49,19 @@ describe('IAM authentication', () => {
     request.flush(user);
     expect(sessionStorage.getItem('kinemo-iam')).toBeNull();
   });
+  it('persists edited personal data while preserving the selected child and session token', () => {
+    const auth = signIn();
+    auth.updateProfile({firstName:'Nuevo',lastName:'Nombre',phone:'999888777'}).subscribe();
+    const update = http.expectOne(base + '/api/v1/users/me');
+    expect(update.request.method).toBe('PUT');
+    expect(update.request.headers.get('Authorization')).toBe('Bearer signed-jwt');
+    update.flush({...user,firstName:'Nuevo',phone:'999888777'});
+    expect(auth.getCurrentUser()?.firstName).toBe('Nuevo');
+    expect(auth.getCurrentUser()?.localSpring?.childId).toBe('21');
+    const stored = JSON.parse(sessionStorage.getItem('kinemo-iam')!);
+    expect(stored.user.phone).toBe('999888777');
+    expect(stored.credentials.token).toBe('signed-jwt');
+  });
   it('revokes the token and clears the browser session on logout', () => {
     const auth = signIn();
     auth.logout();

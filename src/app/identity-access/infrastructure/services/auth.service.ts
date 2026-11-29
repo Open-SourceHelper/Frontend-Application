@@ -92,6 +92,14 @@ export class AuthService {
     this.session.update(user => user?.localSpring ? { ...user, localSpring: { ...user.localSpring, childId } } : user);
     this.persist();
   }
+  updateProfile(data: {firstName: string; lastName: string; phone: string}): Observable<AuthUser> {
+    const credentials = this.credentials;
+    return this.request<AuthUser>('PUT', '/users/me', data).pipe(tap(updated => {
+      if (this.credentials !== credentials) return;
+      this.session.update(previous => previous ? {...previous, ...updated, localSpring: previous.localSpring} : previous);
+      this.persist();
+    }));
+  }
   getCurrentUser(): CurrentUser | null {
     if (this.credentials && Date.parse(this.credentials.expiresAt) <= Date.now()) return null;
     return this.session();

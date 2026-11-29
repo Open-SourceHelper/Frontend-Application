@@ -1,3 +1,5 @@
+import {HistoryTools} from '../components/history-tools';
+import {EpisodeEvidence} from '../components/episode-evidence';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PublicDemoSnapshot, PublicSpringDemo } from '../../../shared/infrastructure/public-spring-demo';
 import { toObservation, toComments } from '../../infrastructure/resources/spring-episode';
@@ -17,7 +19,7 @@ import { ObservationCommentsComponent } from '../components/observation-comments
 
 @Component({
   selector: 'app-episode-history',
-  imports: [DatePipe, FormsModule, RouterLink, ObservationCommentsComponent, EpisodeCalendar],
+  imports: [HistoryTools, EpisodeEvidence, DatePipe, FormsModule, RouterLink, ObservationCommentsComponent, EpisodeCalendar],
   templateUrl: './episode-history.html',
   styleUrl: './episode-history.css',
 })
@@ -193,7 +195,8 @@ export class EpisodeHistory implements OnInit {
   readonly alerts = signal<ClosedAlert[]>([]);
   readonly pending = computed(() => this.alerts().filter(alert =>
     !this.records().some(record => record.alertId === alert.id)));
-  readonly visible = computed(() => this.records().filter(record =>
+  readonly advancedResults = signal<Observation[]|null>(null);
+  readonly visible = computed(() => (this.advancedResults() ?? this.records()).filter(record =>
     (!this.month() || this.localDate(new Date(record.occurredAt)).startsWith(this.month())) &&
     (this.filter() === 'all' || (this.filter() === 'crisis' && record.isCrisis)
       || (this.filter() === 'pending' && !record.reviewedAt))));
@@ -228,7 +231,7 @@ export class EpisodeHistory implements OnInit {
       this.showExampleHistory();
     } catch {
       this.publicSnapshot.set(null);
-      this.records.set([]);
+      this.advancedResults.set(null); this.records.set([]);
       this.children.set([]);
       this.selected.set(null);
       this.childId = '';
@@ -258,7 +261,7 @@ export class EpisodeHistory implements OnInit {
 
   private async initialize(requested: string | null) {
     if (!this.user()) return;
-    this.records.set([]);
+    this.advancedResults.set(null); this.records.set([]);
     this.alerts.set([]);
     this.selected.set(null);
     this.step.set(0);
@@ -300,7 +303,7 @@ export class EpisodeHistory implements OnInit {
   async load() {
     if (this.publicDemo) return;
     this.busy.set(true);
-    this.records.set([]);
+    this.advancedResults.set(null); this.records.set([]);
     this.alerts.set([]);
     this.selected.set(null);
     this.step.set(0);
@@ -437,7 +440,7 @@ export class EpisodeHistory implements OnInit {
     const allowed = await firstValueFrom(this.context.canAccess(this.childId));
     this.denied.set(!allowed);
     if (!allowed) {
-      this.records.set([]);
+      this.advancedResults.set(null); this.records.set([]);
       this.alerts.set([]);
       this.selected.set(null);
       this.step.set(0);

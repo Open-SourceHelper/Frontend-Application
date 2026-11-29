@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, effect, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -81,6 +81,36 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   private readonly clock = toSignal(interval(1000).pipe(map(() => Date.now())), { initialValue: Date.now() });
   readonly preview = signal<{ url: string; name: string } | null>(null);
 
+  private audio?: AudioContext;
+  private readonly watched = new Set<string>();
+  private readonly announced = new Set<string>();
+  readonly soundReady = signal(false);
+  constructor() {
+    effect(() => {
+      const now = this.clock();
+      for (const routine of this.routines()) for (const activity of routine.activities) {
+        if (!activity.timerStartedAt || activity.status !== 'PENDING') continue;
+        const key = activity.id + ':' + activity.timerStartedAt;
+        const end = Date.parse(activity.timerStartedAt) + activity.transitionMinutes * 60000;
+        if (end > now) { this.watched.add(key); continue; }
+        if (!this.watched.has(key) || this.announced.has(key)) continue;
+        this.announced.add(key);
+        this.feedback.set('Terminó la transición de ' + activity.title + '.');
+        if (activity.alertType === 'SOFT_SOUND' && this.audio?.state === 'running') {
+          const oscillator = this.audio.createOscillator(); const gain = this.audio.createGain();
+          oscillator.connect(gain); gain.connect(this.audio.destination); oscillator.frequency.value = 440;
+          const at = this.audio.currentTime; gain.gain.setValueAtTime(0, at);
+          gain.gain.linearRampToValueAtTime(0.06, at + 0.05); gain.gain.linearRampToValueAtTime(0, at + 0.7);
+          oscillator.start(at); oscillator.stop(at + 0.75);
+          oscillator.onended = () => {oscillator.disconnect(); gain.disconnect();};
+        } else if (activity.alertType === 'SOFT_SOUND') this.feedback.set('Terminó la transición de ' + activity.title + '. Activa el sonido para recibir avisos sonoros.');
+      }
+    });
+  }
+  async enableSound() {
+    try { this.audio ??= new AudioContext(); await this.audio.resume(); this.soundReady.set(this.audio.state === 'running'); }
+    catch { this.feedback.set('El navegador no pudo activar el sonido. Los avisos visuales siguen disponibles.'); }
+  }
   routineTitle = '';
   routineDate = '';
   activityTitle = '';
@@ -109,6 +139,7 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.closePreview();
+    void this.audio?.close();
   }
 
   createRoutine(): void {
@@ -141,13 +172,14 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
     void this.save('DELETE', this.activityPath(routine, activity), null, 'Actividad retirada.');
   }
 
-  configureTimer(routine: Routine, activity: Activity, minutes: string): void {
+  configureTimer(routine: Routine, activity: Activity, minutes: string, mode = activity.alertType): void {
     void this.save('PUT', this.activityPath(routine, activity) + '/timer', {
-      transitionMinutes: Number(minutes), alertType: activity.alertType,
+      transitionMinutes: Number(minutes), alertType: mode,
     }, 'Temporizador configurado.');
   }
 
   startTimer(routine: Routine, activity: Activity): void {
+    if (activity.alertType === 'SOFT_SOUND') void this.enableSound();
     void this.save('POST', this.activityPath(routine, activity) + '/timer/start', null, 'Temporizador iniciado.');
   }
 

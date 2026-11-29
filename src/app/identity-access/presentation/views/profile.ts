@@ -50,6 +50,8 @@ export class Profile implements OnInit {
   springProfile = false;
   email = '';
   name = '';
+  firstName = '';
+  lastName = '';
   phone = '';
   role = '';
 
@@ -69,6 +71,8 @@ export class Profile implements OnInit {
 
     this.email = user.email;
     this.name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    this.firstName = user.firstName ?? '';
+    this.lastName = user.lastName ?? '';
     this.phone = user.phone ?? '';
     this.role = {
       PARENT: 'Padre, madre o tutor',
@@ -104,6 +108,20 @@ export class Profile implements OnInit {
   }
 
   saveProfile(): void {
+    if (this.springProfile) {
+      if (this.loading() || !this.firstName.trim() || !this.lastName.trim()) return;
+      this.loading.set(true);
+      this.errorMessage.set(''); this.message.set('');
+      this.authService.updateProfile({firstName: this.firstName.trim(), lastName: this.lastName.trim(), phone: this.phone.trim()}).subscribe({
+        next: user => {
+          this.firstName = user.firstName ?? ''; this.lastName = user.lastName ?? ''; this.phone = user.phone ?? '';
+          this.name = [user.firstName, user.lastName].join(' ');
+          this.loading.set(false); this.message.set('Datos personales actualizados.');
+        },
+        error: () => {this.loading.set(false); this.errorMessage.set('No se pudieron guardar tus datos. Conservamos lo que escribiste para reintentar.');},
+      });
+      return;
+    }
     const profile = this.profile();
     if (!profile || this.loading() || !profile.firstName.trim() || !profile.lastName.trim()) return;
 

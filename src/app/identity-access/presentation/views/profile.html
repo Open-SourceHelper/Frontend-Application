@@ -10,6 +10,13 @@
 
     <mat-card-content>
       @if (springProfile) {
+        <form #accountForm="ngForm" (ngSubmit)="saveProfile()">
+          <mat-form-field class="full-width" appearance="outline"><mat-label>Nombres</mat-label><input matInput name="firstName" [(ngModel)]="firstName" required maxlength="80"></mat-form-field>
+          <mat-form-field class="full-width" appearance="outline"><mat-label>Apellidos</mat-label><input matInput name="lastName" [(ngModel)]="lastName" required maxlength="80"></mat-form-field>
+          <mat-form-field class="full-width" appearance="outline"><mat-label>Teléfono (opcional)</mat-label><input matInput name="phone" [(ngModel)]="phone" maxlength="30"></mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="loading() || accountForm.invalid">{{ loading() ? 'Guardando…' : 'Guardar datos personales' }}</button>
+          @if (message()) { <p role="status">{{ message() }}</p> }
+        </form>
         <dl class="account-details">
           @if (name) { <dt>Nombre</dt><dd>{{ name }}</dd> }
           @if (phone) { <dt>Teléfono</dt><dd>{{ phone }}</dd> }
