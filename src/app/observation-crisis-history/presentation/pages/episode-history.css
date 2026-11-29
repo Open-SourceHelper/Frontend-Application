@@ -144,3 +144,7 @@ article.crisis-entry { border-inline-start-color: #c45d0f; }
 @media (max-width: 44rem) {
   .professional-workspace { grid-template-columns: minmax(0, 1fr); }
 }
+.quick-answers { border: 0; padding: 0; margin: 16px 0; min-width: 0; }
+.quick-answers legend { font-weight: 650; margin-bottom: 8px; }
+.quick-answers p, .answer-hint { color: #514467; font-size: .95rem; line-height: 1.5; }
+.quick-answers button { text-align: left; white-space: normal; }
