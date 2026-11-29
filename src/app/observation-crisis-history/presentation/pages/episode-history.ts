@@ -276,9 +276,13 @@ export class EpisodeHistory implements OnInit {
         this.childId = children.find(child => child.id === preferred)?.id ?? children[0]?.id ?? '';
         this.context.rememberPatient(this.childId);
       } else {
-        const checks = children.map(child => this.context.canAccess(String(child.id)));
-        const allowed = checks.length ? await firstValueFrom(forkJoin(checks)) : [];
-        this.children.set(children.filter((_, index) => allowed[index]));
+          if (this.user()?.localSpring?.iam) {
+            this.children.set(children);
+          } else {
+            const checks = children.map(child => this.context.canAccess(String(child.id)));
+            const allowed = checks.length ? await firstValueFrom(forkJoin(checks)) : [];
+            this.children.set(children.filter((_, index) => allowed[index]));
+          }
         this.childId = requested ?? String(this.children()[0]?.id ?? this.user()?.localSpring?.childId ?? '');
       }
       if (this.childId) await this.load();
@@ -310,7 +314,7 @@ export class EpisodeHistory implements OnInit {
     this.denied.set(false);
     this.error.set('');
     try {
-      if (!(this.spring && this.professional()) && !await this.checkAccess()) return;
+      if (!this.user()?.localSpring?.iam && !(this.spring && this.professional()) && !await this.checkAccess()) return;
       const [records, alerts] = await firstValueFrom(forkJoin([
         this.observations.getByChildId(this.childId),
         this.context.closedAlerts(this.childId).pipe(catchError(() => of([]))),

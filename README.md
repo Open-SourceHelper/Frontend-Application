@@ -69,3 +69,10 @@ La [verificación de entrega](https://github.com/Open-SourceHelper/Backend-Appli
 ## Guías y publicación de pautas
 
 Guías prácticas ofrece un catálogo general con pasos para usar rutinas, consultar pautas y registrar observaciones. Se requiere acceso al perfil seleccionado; las guías generales no se asignan individualmente a un niño. Las pautas sí son individuales: el profesional guarda un borrador y después utiliza Publicar pauta para compartirlo. La familia invita a cuidadores, que aceptan desde Mis vinculaciones; autoriza directamente a cuentas registradas de psicología, con posibilidad de retirar el acceso.
+## Inicio de sesión y acciones sobre pautas
+
+El ingreso normal completa la autenticación sin consultar dos veces los perfiles: cada pantalla inicial obtiene y selecciona sus perfiles autorizados. El retorno a una ruta interna conserva la preselección necesaria. El historial IAM consulta los datos directamente en los endpoints autorizados, evitando consultas previas repetidas; un rechazo 401/403 sigue impidiendo mostrar el historial.
+
+Al abrir el formulario se envía una sola solicitud anónima a /health para iniciar antes el servicio si está suspendido; se cancela al salir. No es un proceso periódico para mantener el servicio despierto. Este ajuste no elimina la suspensión del plan Free de Render ni garantiza un tiempo fijo de ingreso. El algoritmo y el costo de protección de contraseñas permanecen sin cambios.
+
+La interfaz permite editar, publicar o archivar una pauta únicamente a su profesional autor. El backend conserva su propia comprobación de autorización.

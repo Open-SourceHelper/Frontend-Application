@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 import { EpisodeHistory } from './episode-history';
@@ -23,6 +24,7 @@ describe('Guided episode history', () => {
           roles: UserRole, demo: false,
           currentUser: () => ({ id: '7001', email: 'familia@kinemo.example', role: UserRole.PARENT, localSpring: { childId: '1' } }),
           canAccess: () => of(true), availableChildren: () => of([]),
+          closedAlerts: () => of([]), rememberPatient: () => {},
         } },
         { provide: ObservationService, useValue: api },
         { provide: PublicSpringDemo, useValue: {} },
@@ -34,6 +36,14 @@ describe('Guided episode history', () => {
     component.childId = '1';
     return component;
   }
+  it('loads IAM history without a redundant permission query and handles a server rejection',async()=>{
+    const component=page();component.user.update(user=>user?{...user,localSpring:{...user.localSpring!,iam:true}}:null);
+    const check=spyOn(TestBed.inject(HistoryContextService),'canAccess').and.callThrough();
+    api.getByChildId.and.returnValue(of([episode('one')]));await component.load();
+    expect(check).not.toHaveBeenCalled();expect(component.records().length).toBe(1);
+    api.getByChildId.and.returnValue(throwError(()=>new HttpErrorResponse({status:403})));await component.load();
+    expect(component.denied()).toBeTrue();expect(component.records()).toEqual([]);
+  });
 
   it('prefills a closed alert without choosing its severity and resets the next independent draft', () => {
     const component = page();

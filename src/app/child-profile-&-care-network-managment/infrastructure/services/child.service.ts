@@ -35,7 +35,14 @@ export class ChildService {
   getAll(): Observable<Child[]> {
     const user = this.spring.session;
     if (user?.localSpring) {
-      if (user.localSpring.iam) return this.spring.request<SpringChild[]>('GET', '/children/accessible').pipe(map(items => items.map(toChild)));
+      if (user.localSpring.iam) return this.spring.request<SpringChild[]>('GET', '/children/accessible').pipe(
+        tap(items => {
+          if (this.spring.session?.id !== user.id) return;
+          if (!items.some(item => String(item.id) === this.spring.session?.localSpring?.childId)) {
+            this.spring.selectChild(String(items[0]?.id ?? ''));
+          }
+        }),
+        map(items => items.map(toChild)));
       if (user.role === UserRole.PARENT) {
         return this.spring.request<SpringChild[]>('GET', '/children').pipe(map(items => items.map(toChild)));
       }

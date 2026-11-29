@@ -175,7 +175,7 @@
           <h3>{{ guideline.title }}</h3>
           <p>{{ guideline.instructions }}</p>
           <p>{{ guideline.status === 'PUBLISHED' ? 'Publicada' : guideline.status === 'ARCHIVED' ? 'Archivada' : 'Borrador' }}</p>
-          @if (professional && guideline.status !== 'ARCHIVED') {
+          @if (ownsGuideline(guideline) && guideline.status !== 'ARCHIVED') {
             <div class="entry-actions">
               @if (guideline.status === 'DRAFT') {
                 <button type="button" (click)="startEdit(guideline)">Editar pauta</button>

@@ -51,12 +51,16 @@ export class AuthService {
       return base;
     }));
   }
-  signIn(data: SignInRequest): Observable<AuthUser> {
+  signIn(data: SignInRequest, preselectChild = true): Observable<AuthUser> {
     return this.base().pipe(switchMap(base => this.http.post<TokenResource>(base + '/api/v1/tokens', data, { timeout: 120000 }).pipe(
       switchMap(result => {
         this.verified = true; this.verification = undefined;
         this.credentials = { base, token: result.token, expiresAt: result.expiresAt };
         this.session.set({ ...result.user, isValidated: true, localSpring: { childId: '', profile: result.user.email, iam: true } });
+        if (!preselectChild) {
+          this.persist();
+          return of(this.getCurrentUser()!);
+        }
         return this.request<{ id: number }[]>('GET', '/children/accessible').pipe(
           tap(children => this.selectChild(String(children[0]?.id ?? ''))),
           map(() => this.getCurrentUser()!),

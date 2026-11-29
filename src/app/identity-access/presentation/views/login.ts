@@ -1,6 +1,9 @@
 
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { of, switchMap, take } from 'rxjs';
+import { PublicSpringDemo } from '../../../shared/infrastructure/public-spring-demo';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -30,10 +33,21 @@ import { AuthService } from '../../infrastructure/services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
-export class Login {
+export class Login implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly http = inject(HttpClient);
+  private readonly runtime = inject(PublicSpringDemo);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly preparing = signal(true);
+
+  ngOnInit(): void {
+    this.runtime.evaluationBase.pipe(take(1),
+      switchMap(base => base ? this.http.get(base + '/health', { timeout: 180000 }) : of(null)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe({next: () => this.preparing.set(false), error: () => this.preparing.set(false)});
+  }
 
   readonly notice = this.route.snapshot.queryParamMap.has('expired') ? 'Tu sesión terminó. Inicia sesión nuevamente.'
     : this.route.snapshot.queryParamMap.has('registered') ? 'Cuenta creada. Ya puedes iniciar sesión.' : '';
@@ -59,7 +73,9 @@ export class Login {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.authService.signIn({ email, password: this.password }).subscribe({
+    const destination = this.route.snapshot.queryParamMap.get('returnUrl');
+    const returning = !!destination?.startsWith('/') && !destination.startsWith('//');
+    this.authService.signIn({ email, password: this.password }, returning).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: user => {
         this.password = '';
         this.loading.set(false);

@@ -49,6 +49,15 @@ describe('IAM authentication', () => {
     request.flush(user);
     expect(sessionStorage.getItem('kinemo-iam')).toBeNull();
   });
+  it('completes the normal login with one request and persists the session before loading the destination', () => {
+    const auth = TestBed.inject(AuthService);let emitted=false;
+    auth.signIn({email:user.email,password:'Private-password-123'},false).subscribe(()=>emitted=true);
+    http.expectOne(base+'/api/v1/tokens').flush({user,token:credentials.token,expiresAt:credentials.expiresAt});
+    expect(emitted).toBeTrue();expect(auth.isAuthenticated()).toBeTrue();
+    expect(auth.getCurrentUser()?.localSpring?.childId).toBe('');
+    expect(JSON.parse(sessionStorage.getItem('kinemo-iam')!).credentials.token).toBe('signed-jwt');
+    http.expectNone(base+'/api/v1/children/accessible');
+  });
   it('persists edited personal data while preserving the selected child and session token', () => {
     const auth = signIn();
     auth.updateProfile({firstName:'Nuevo',lastName:'Nombre',phone:'999888777'}).subscribe();

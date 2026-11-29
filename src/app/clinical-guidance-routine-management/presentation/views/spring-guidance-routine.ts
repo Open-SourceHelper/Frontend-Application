@@ -36,6 +36,7 @@ interface Routine {
 
 interface Guideline {
   id: string;
+  authorId?: string;
   title: string;
   instructions: string;
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
@@ -249,6 +250,7 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   }
 
   startEdit(guideline: Guideline): void {
+    if (!this.ownsGuideline(guideline)) return;
     this.editingGuideline = guideline.id;
     this.guidelineTitle = guideline.title;
     this.instructions = guideline.instructions;
@@ -261,8 +263,14 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   }
 
   changeGuidelineStatus(guideline: Guideline, action: 'publish' | 'archive'): void {
+    if (!this.ownsGuideline(guideline)) return;
     void this.save('PATCH', '/clinical-guidelines/' + guideline.id + '/' + action, null,
       action === 'publish' ? 'Pauta publicada.' : 'Pauta archivada.');
+  }
+
+  ownsGuideline(guideline: Guideline): boolean {
+    const user = this.api.session;
+    return this.professional && !!user?.id && guideline.authorId === user.id;
   }
 
   private async load(): Promise<void> {
