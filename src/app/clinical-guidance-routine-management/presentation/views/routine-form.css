@@ -16,3 +16,29 @@ h2 { margin: 8px 0 0; font-size: 18px; }
 .upload input { display: none; }
 .upload span { display: inline-flex; align-items: center; gap: 6px; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Quick label suggestions; custom names remain editable in the existing inputs. */
+.label-picker { display: flex; flex-direction: column; gap: 8px; padding: 4px 0; }
+.label-picker h2, .label-picker h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.label-help { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+.label-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.label-option {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: #25212b;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+}
+.label-option:hover { border-color: var(--brand); }
+.label-option[aria-pressed="true"] {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+.label-option:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.activity-label-picker { margin: 8px 0 16px; }

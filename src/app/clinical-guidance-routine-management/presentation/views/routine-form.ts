@@ -45,6 +45,19 @@ export class RoutineForm {
   protected readonly AlertType = AlertType;
   protected readonly acceptedFormats = VisualSupport.ALLOWED_FORMATS.join(',');
 
+  /** Quick labels use the existing name fields, so the API contract stays unchanged. */
+  protected readonly routineLabels = [
+    'Rutina de la mañana', 'Rutina de la tarde', 'Rutina de la noche',
+    'Higiene personal', 'Alimentación', 'Actividades escolares', 'Tiempo libre'
+  ] as const;
+
+  protected readonly activityLabels = [
+    'Despertarse', 'Lavarse los dientes', 'Vestirse', 'Desayunar',
+    'Preparar la mochila', 'Hacer la tarea', 'Jugar', 'Bañarse',
+    'Leer un cuento', 'Prepararse para dormir'
+  ] as const;
+
+
   /**
    * Form-group for the routine form.
    */
@@ -85,7 +98,7 @@ export class RoutineForm {
   private createdAt = new Date();
   private updatedAt = new Date();
   private originalActivities: RoutineActivity[] = [];
-  readonly editReady = signal(false);
+  private patched = false;
   private waitingForSave = false;
   private initialCompleted = this.store.operationsCompleted();
 
@@ -111,10 +124,9 @@ export class RoutineForm {
     // The store may still be loading when the page is opened directly: patch once it is available.
     effect(() => {
       const current = routine();
-      if (current && !this.editReady()) {
-
+      if (current && !this.patched) {
+        this.patched = true;
         this.patchRoutine(current);
-        this.editReady.set(true);
       }
     });
   }

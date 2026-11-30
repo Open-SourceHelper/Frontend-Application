@@ -1,13 +1,23 @@
 <h1 class="title">{{ isEdit ? 'Editar rutina' : 'Nueva rutina' }}</h1>
-@if (isEdit && !editReady()) {
-  @if (store.loading()) {
-    <p role="status">Cargando rutina…</p>
-  } @else {
-    <p role="alert">No se pudo abrir esta rutina.</p>
-  }
-} @else {
 <form [formGroup]="form" (ngSubmit)="submit()">
-  <mat-form-field><mat-label>Nombre</mat-label><input matInput formControlName="name" placeholder="Ej. Rutina de la mañana">@if (form.controls.name.hasError('required')) { <mat-error>El nombre es obligatorio</mat-error> }</mat-form-field>
+  <section class="label-picker" aria-labelledby="routine-label-heading">
+    <h2 id="routine-label-heading">Etiquetas de rutina</h2>
+    <p class="label-help">Elige una etiqueta predeterminada o escribe tu propio nombre.</p>
+    <div class="label-options">
+      @for (label of routineLabels; track label) {
+        <button type="button" class="label-option"
+                [attr.aria-pressed]="form.controls.name.value === label"
+                (click)="form.controls.name.setValue(label); form.controls.name.markAsDirty()">
+          {{ label }}
+        </button>
+      }
+    </div>
+  </section>
+  <mat-form-field>
+    <mat-label>Nombre de la rutina</mat-label>
+    <input matInput formControlName="name" placeholder="Ej. Mi rutina antes de clases">
+    @if (form.controls.name.hasError('required')) { <mat-error>El nombre es obligatorio</mat-error> }
+  </mat-form-field>
   <mat-form-field><mat-label>Descripción</mat-label><textarea matInput formControlName="description" rows="2"></textarea></mat-form-field>
   <mat-form-field>
     <mat-label>ID del niño</mat-label><input matInput formControlName="childId" placeholder="child-001">
@@ -23,6 +33,19 @@
           <span class="badge">{{ activity.controls.activityOrder.value }}</span>
           <button mat-icon-button type="button" aria-label="Quitar actividad" [disabled]="activities.length === 1" (click)="removeActivity(i)"><mat-icon>close</mat-icon></button>
         </div>
+        <section class="label-picker activity-label-picker" [attr.aria-labelledby]="'activity-label-heading-' + i">
+          <h3 [id]="'activity-label-heading-' + i">Etiquetas de actividad</h3>
+          <p class="label-help">Selecciona una actividad o escribe una personalizada en el campo de abajo.</p>
+          <div class="label-options">
+            @for (label of activityLabels; track label) {
+              <button type="button" class="label-option"
+                      [attr.aria-pressed]="activity.controls.name.value === label"
+                      (click)="activity.controls.name.setValue(label); activity.controls.name.markAsDirty()">
+                {{ label }}
+              </button>
+            }
+          </div>
+        </section>
         <div class="row">
           <mat-form-field class="grow"><mat-label>Actividad</mat-label><input matInput formControlName="name" placeholder="Ej. Lavarse los dientes"></mat-form-field>
           <mat-form-field class="small"><mat-label>Orden</mat-label><input matInput type="number" min="1" formControlName="activityOrder"></mat-form-field>
@@ -56,4 +79,3 @@
     <button mat-flat-button type="submit" [disabled]="form.invalid || store.loading()">{{ isEdit ? 'Actualizar' : 'Crear' }}</button>
   </div>
 </form>
-}
