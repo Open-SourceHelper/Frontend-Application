@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,6 +10,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 
 import { AuthService } from '../../infrastructure/services/auth.service';
+import type { SubscriptionResource } from '../../../subscription-payment/infrastructure/subscriptions-response';
+import type { SubscriptionPlanResource } from '../../../subscription-payment/infrastructure/subscription-plans-response';
+import { switchMap, of } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 
 interface UserProfileData {
   id: string;
@@ -25,6 +29,7 @@ interface UserProfileData {
   standalone: true,
   imports: [
     CommonModule,
+    RouterLink,
     FormsModule,
     MatCardModule,
     MatFormFieldModule,
@@ -39,13 +44,20 @@ export class Profile implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  private readonly apiUrl = 'http://localhost:3001/userProfiles';
+  private readonly apiUrl = `${environment.platformProviderApiBaseUrl}/userProfiles`;
 
-  profile: UserProfileData | null = null;
+  readonly profile = signal<UserProfileData | null>(null);
+  springProfile = false;
   email = '';
+  name = '';
+  firstName = '';
+  lastName = '';
+  phone = '';
   role = '';
 
   loading = signal(false);
+  planName = signal('Consultando plan…');
+  private hasProfile = false;
   message = signal('');
   errorMessage = signal('');
 
@@ -58,17 +70,36 @@ export class Profile implements OnInit {
     }
 
     this.email = user.email;
-    this.role = user.role;
+    this.name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    this.firstName = user.firstName ?? '';
+    this.lastName = user.lastName ?? '';
+    this.phone = user.phone ?? '';
+    this.role = {
+      PARENT: 'Padre, madre o tutor',
+      CAREGIVER: 'Cuidador',
+      PSYCHOLOGIST: 'Profesional de psicología',
+    }[user.role];
+    this.springProfile = !!user.localSpring;
+    if (this.springProfile) return;
+    const base = environment.platformProviderApiBaseUrl;
+    this.http.get<SubscriptionResource[]>(base + environment.platformProviderSubscriptionsEndpointPath, {
+      params: { userId: user.id, status: 'ACTIVE' },
+    }).pipe(switchMap(subscriptions => {
+      const active = subscriptions[0];
+      return active ? this.http.get<SubscriptionPlanResource>(
+        base + environment.platformProviderSubscriptionPlansEndpointPath + '/' + encodeURIComponent(active.planId)
+      ) : of(null);
+    })).subscribe({
+      next: plan => this.planName.set(plan?.name ?? 'Sin plan activo'),
+      error: () => this.planName.set('No se pudo consultar el plan'),
+    });
 
-    this.http.get<UserProfileData[]>(
-      `${this.apiUrl}?userId=${encodeURIComponent(user.id)}`
-    ).subscribe({
+    this.http.get<UserProfileData[]>(this.apiUrl, { params: { userId: user.id } }).subscribe({
       next: profiles => {
-        this.profile = profiles[0] ?? null;
-
-        if (!this.profile) {
-          this.errorMessage.set('No se encontró el perfil del usuario');
-        }
+        this.hasProfile = profiles.length > 0;
+        this.profile.set(profiles[0] ?? {
+          id: crypto.randomUUID(), userId: user.id, firstName: '', lastName: '', phone: '', updatedAt: '',
+        });
       },
       error: () => {
         this.errorMessage.set('No se pudo cargar el perfil');
@@ -77,23 +108,41 @@ export class Profile implements OnInit {
   }
 
   saveProfile(): void {
-    if (!this.profile) return;
+    if (this.springProfile) {
+      if (this.loading() || !this.firstName.trim() || !this.lastName.trim()) return;
+      this.loading.set(true);
+      this.errorMessage.set(''); this.message.set('');
+      this.authService.updateProfile({firstName: this.firstName.trim(), lastName: this.lastName.trim(), phone: this.phone.trim()}).subscribe({
+        next: user => {
+          this.firstName = user.firstName ?? ''; this.lastName = user.lastName ?? ''; this.phone = user.phone ?? '';
+          this.name = [user.firstName, user.lastName].join(' ');
+          this.loading.set(false); this.message.set('Datos personales actualizados.');
+        },
+        error: () => {this.loading.set(false); this.errorMessage.set('No se pudieron guardar tus datos. Conservamos lo que escribiste para reintentar.');},
+      });
+      return;
+    }
+    const profile = this.profile();
+    if (!profile || this.loading() || !profile.firstName.trim() || !profile.lastName.trim()) return;
 
     this.loading.set(true);
     this.message.set('');
     this.errorMessage.set('');
 
     const updatedProfile: UserProfileData = {
-      ...this.profile,
+      ...profile,
+      firstName: profile.firstName.trim(),
+      lastName: profile.lastName.trim(),
       updatedAt: new Date().toISOString()
     };
 
-    this.http.patch<UserProfileData>(
-      `${this.apiUrl}/${this.profile.id}`,
-      updatedProfile
-    ).subscribe({
+    const request = this.hasProfile
+      ? this.http.patch<UserProfileData>(this.apiUrl + '/' + encodeURIComponent(updatedProfile.id), updatedProfile)
+      : this.http.post<UserProfileData>(this.apiUrl, updatedProfile);
+    request.subscribe({
       next: profile => {
-        this.profile = profile;
+        this.hasProfile = true;
+        this.profile.set(profile);
         this.loading.set(false);
         this.message.set('Perfil actualizado correctamente');
       },
@@ -109,3 +158,4 @@ export class Profile implements OnInit {
     this.router.navigate(['/login']);
   }
 }
+

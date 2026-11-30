@@ -1,9 +1,10 @@
 export const environment = {
+  publicDemo: false,
   production: false,
-  // Fake backend (json-server) until the Spring Boot RESTful API is implemented
+  // Legacy prototype endpoints only. IAM and BC02–BC05 use kinemo-runtime.json and the authenticated Spring adapters.
   platformProviderApiBaseUrl: 'http://localhost:3000',
 
-  // BC02 - Child Profile Management
+  // BC02 - Child Profile & Care Network Management
   platformProviderChildEndpointPath: '/children',
   platformProviderClinicalProfileEndpointPath: '/clinicalProfiles',
   platformProviderCaregiverAuthorizationEndpointPath: '/caregiver-authorization',

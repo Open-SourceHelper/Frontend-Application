@@ -1,0 +1,23 @@
+{
+  "verifiedOn": "2026-11-29",
+  "timezone": "America/Lima",
+  "sourceCommit": "70d9bcf9bb328e5a422547d1fc49c183717ef4af",
+  "frontendTests": {"command": "npm test -- --watch=false --browsers=ChromeHeadless", "tests": 64, "failures": 0, "result": "TOTAL: 64 SUCCESS"},
+  "productionBuild": {"command": "npm run build", "result": "passed", "existingCssWarnings": ["BC03 4.32 kB", "BC05 7.54 kB"]},
+  "verifiedBehavior": [
+    "Only the guideline author sees Archive and non-author actions send no request",
+    "Normal login completes and persists its JWT with one authentication request",
+    "The destination selects the first accessible child and preserves a valid existing selection",
+    "A delayed response from a previous account does not change the new account selection",
+    "One anonymous health request starts when opening login and cancels on leaving",
+    "IAM history omits redundant permission preflight requests and clears data on a server 403"
+  ],
+  "hosting": {"service": "Backend-Application", "planObserved": "free", "backendCommitUnchanged": "d5553670e23ebe1d60aed9d0777228f11e9f0f92"},
+  "warmMeasurements": {
+    "health": {"status": 200, "elapsedMs": 383},
+    "authentication": {"scenario": "Three rejected requests using a nonexistent test email; no real credentials used or accounts created", "samples": [{"status":401,"elapsedMs":3993},{"status":401,"elapsedMs":2294},{"status":401,"elapsedMs":2002}]},
+    "limitation": "These are warm backend response samples, not valid-user end-to-end login benchmarks or guarantees. The frontend change reduces requests; it does not remove server suspension or BCrypt computation."
+  },
+  "remainingPerformanceDependency": "Eliminating inactivity spin-down requires an always-on hosting instance. No paid plan was activated and password hashing was not weakened.",
+  "renderReferences": ["https://render.com/docs/free", "https://render.com/hosting/java"]
+}

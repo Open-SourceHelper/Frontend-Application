@@ -1,60 +1,78 @@
-# FrontendApplicationOP
+# Kinemo Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Aplicación Angular conectada a Spring Boot mediante registro e inicio de sesión IAM.
 
-## Development server
+## Ejecutar localmente
 
-To start a local development server, run:
+Requisitos: Node.js y la API de Kinemo ejecutándose en el puerto 8080.
 
-```bash
-ng serve
-```
+    npm ci
+    npm start
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Abra http://localhost:4200. El proxy local dirige /api/v1 al backend. Si se generó previamente public/kinemo-runtime.json para otro entorno, ejecute el configurador sin las variables de Render para volver al proxy local:
 
-## Code scaffolding
+    node scripts/configure-render-demo.mjs
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+En PowerShell, elimine KINEMO_EVALUATION_API_BASE del entorno de esa terminal antes de ejecutar el configurador cuando quiera utilizar el proxy local.
 
-```bash
-ng generate component component-name
-```
+## Primer uso
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+1. Pulse Crear cuenta y registre sus datos, correo, contraseña y rol.
+2. Inicie sesión con esa cuenta. No hay tres credenciales predeterminadas.
+3. La familia registra el perfil infantil.
+4. Invita al cuidador desde Red de cuidado; el cuidador acepta en Mis vinculaciones.
+5. La familia autoriza la cuenta del psicólogo desde Mis vinculaciones.
 
-```bash
-ng generate --help
-```
+Mis vinculaciones permite elegir el perfil que se utilizará en las otras secciones. El psicólogo consulta los pacientes autorizados con sus nombres, episodios, calendario y pautas. Los nuevos usuarios empiezan sin pacientes ni datos de ejemplo.
 
-## Building
+El frontend envía las contraseñas únicamente al registro o al inicio de sesión. Conserva el JWT en sessionStorage para mantener la sesión al recargar la misma pestaña, comprueba la sesión restaurada con el backend y la borra al cerrar sesión o recibir un 401. No guarda contraseñas.
 
-To build the project run:
+## Render
 
-```bash
-ng build
-```
+Configure KINEMO_EVALUATION_API_BASE con el origen HTTPS de su backend.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+    npm ci && npm run build:render
 
-## Running unit tests
+Directorio de publicación: dist/frontend-application-OP/browser.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+La compilación genera public/kinemo-runtime.json a partir de las variables de Render. Esa configuración contiene solamente direcciones públicas; nunca claves JWT, contraseñas ni credenciales de base de datos.
 
-```bash
-ng test
-```
+Configure una reescritura /* → /index.html para las rutas de Angular.
 
-## Running end-to-end tests
+El backend debe tener IAM_JWT_SECRET, conexión PostgreSQL y EVAL_FRONTEND_ORIGIN con el origen exacto de este frontend. Actualice primero el backend y después el frontend.
 
-For end-to-end (e2e) testing, run:
+## Comprobaciones
 
-```bash
-ng e2e
-```
+    npm run build
+    npm test -- --watch=false --browsers=ChromeHeadless
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-LOGO CREATED WITH https://editor.method.ac/
+Se incluyen pruebas de registro, JWT, cierre de sesión, restauración de sesión, formularios y los módulos BC03–BC05.
 
-## Additional Resources
+## Versión actual y código histórico
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+La aplicación publicada ofrece cinco bounded contexts conectados a Spring Boot: BC01–BC05. El perfil personal permite consultar y editar nombres, apellidos y teléfono, además de cerrar sesión. El correo y el rol se mantienen sin cambios; la recuperación de contraseña queda aplazada. Los pacientes requieren autorización de la familia.
+
+Se conservan servicios y carpetas del prototipo anterior (`dashboard-reporting`, `subscription-payment`, servicios JSON Server y compatibilidad `public-demo`). No constituyen contextos adicionales de la versión entregada ni habilitan pagos. Las rutas IAM permiten únicamente las secciones integradas. Las propiedades `publicDemo`, `springDemoApi`, `evaluationApi` y el script `configure-render-demo.mjs` conservan nombres de compatibilidad; no permiten entrar sin cuenta. En Render `evaluationApi` apunta a Spring Boot; en local se utiliza el proxy del puerto 8080.
+
+El calendario pertenece a BC05 y representa episodios registrados, no citas médicas. Los resúmenes del historial usan los registros autorizados. La pulsera genera eventos simulados con la pantalla abierta y no utiliza sensores físicos. Los avisos son internos, sin SMS, correo ni push.
+
+### Pendientes del backlog
+
+Se completaron US21 (edición de nombres, apellidos y teléfono de la cuenta), US33 (evidencia visual privada por episodio), US36 (PDF del historial para el psicólogo asignado), US31 (modo visual o sonido suave del temporizador) y US35/US45 (filtros REST y de interfaz por fechas, tipo, intensidad y revisión).
+
+Por decisión del equipo, quedan aplazadas US20 (recuperación de contraseña por correo) y US49 (proveedor externo de notificaciones de crisis). No hay sensores físicos ni módulo de citas.
+
+Las imágenes de BC05 se adjuntan desde Ver detalles del episodio y se conservan en la base de datos: cinco PNG/JPEG de hasta 2 MB y 12 megapíxeles por episodio. El PDF aplica los filtros de Buscar en el historial y admite hasta 1000 episodios por descarga. Los avisos de BC04 requieren mantener abierta la página; el sonido se habilita mediante una acción del usuario y puede depender del navegador. No funciona como alarma del sistema en segundo plano.
+
+La [verificación de entrega](https://github.com/Open-SourceHelper/Backend-Application/blob/main/docs/release-verification.md) relaciona los commits con las pruebas y respuestas de la API.
+
+## Guías y publicación de pautas
+
+Guías prácticas ofrece un catálogo general con pasos para usar rutinas, consultar pautas y registrar observaciones. Se requiere acceso al perfil seleccionado; las guías generales no se asignan individualmente a un niño. Las pautas sí son individuales: el profesional guarda un borrador y después utiliza Publicar pauta para compartirlo. La familia invita a cuidadores, que aceptan desde Mis vinculaciones; autoriza directamente a cuentas registradas de psicología, con posibilidad de retirar el acceso.
+## Inicio de sesión y acciones sobre pautas
+
+El ingreso normal completa la autenticación sin consultar dos veces los perfiles: cada pantalla inicial obtiene y selecciona sus perfiles autorizados. El retorno a una ruta interna conserva la preselección necesaria. El historial IAM consulta los datos directamente en los endpoints autorizados, evitando consultas previas repetidas; un rechazo 401/403 sigue impidiendo mostrar el historial.
+
+Al abrir el formulario se envía una sola solicitud anónima a /health para iniciar antes el servicio si está suspendido; se cancela al salir. No es un proceso periódico para mantener el servicio despierto. Este ajuste no elimina la suspensión del plan Free de Render ni garantiza un tiempo fijo de ingreso. El algoritmo y el costo de protección de contraseñas permanecen sin cambios.
+
+La interfaz permite editar, publicar o archivar una pauta únicamente a su profesional autor. El backend conserva su propia comprobación de autorización.

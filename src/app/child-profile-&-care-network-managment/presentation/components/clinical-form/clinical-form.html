@@ -1,0 +1,156 @@
+<mat-card class="form-card">
+  <mat-card-header>
+    <mat-card-title>Perfil Clínico</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <mat-form-field appearance="outline">
+        <mat-label>ID del niño</mat-label>
+        <select matNativeControl formControlName="childId">
+          <option value="" disabled>Seleccione un niño</option>
+          @for (child of children(); track child.id) {
+            <option [value]="child.id">
+              {{ child.firstName }} {{ child.lastName }} — {{ child.id }}
+            </option>
+          }
+        </select>
+
+        @if (form.controls.childId.hasError('required')) {
+          <mat-error>Seleccione el identificador del niño.</mat-error>
+        }
+      </mat-form-field>
+      @if (childrenError()) {
+        <p>{{ childrenError() }}</p>
+      }
+
+
+      <mat-form-field appearance="outline">
+        <mat-label>Necesidades Especiales</mat-label>
+        <mat-select
+          formControlName="specialNeeds"
+          multiple
+          (selectionChange)="onSpecialNeedsChange()">
+          <mat-option value="Trastorno del Espectro Autista (TEA)">
+            Trastorno del Espectro Autista (TEA)
+          </mat-option>
+          <mat-option value="Trastorno por Déficit de Atención e Hiperactividad (TDAH)">
+            Trastorno por Déficit de Atención e Hiperactividad (TDAH)
+          </mat-option>
+          <mat-option value="Síndrome de Down">Síndrome de Down</mat-option>
+          <mat-option value="Retraso global del desarrollo">Retraso global del desarrollo</mat-option>
+          <mat-option value="Discapacidad intelectual">Discapacidad intelectual</mat-option>
+          <mat-option value="Trastorno del desarrollo del lenguaje">
+            Trastorno del desarrollo del lenguaje
+          </mat-option>
+          <mat-option value="Otro">Otro (especificar)</mat-option>
+        </mat-select>
+
+        @if (form.controls.specialNeeds.hasError('required')) {
+          <mat-error>Seleccione uno o más necesidades.</mat-error>
+        }
+      </mat-form-field>
+      @if (form.controls.specialNeeds.value.includes('Otro')) {
+        <mat-form-field appearance="outline">
+          <mat-label>Especifique otra necesidad</mat-label>
+          <input matInput formControlName="specialNeedsOther" />
+          @if (form.controls.specialNeedsOther.hasError('required') ||
+               form.controls.specialNeedsOther.hasError('pattern')) {
+            <mat-error>Especifique la necesidad especial.</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Detonantes</mat-label>
+        <mat-select
+          formControlName="triggers"
+          multiple
+          (selectionChange)="onTriggersChange()">
+          <mat-option value="Ruidos fuertes o inesperados">
+            Ruidos fuertes o inesperados
+          </mat-option>
+          <mat-option value="Cambios repentinos en la rutina">
+            Cambios repentinos en la rutina
+          </mat-option>
+          <mat-option value="Lugares concurridos o con demasiadas personas">
+            Lugares concurridos o con demasiadas personas
+          </mat-option>
+          <mat-option value="Luces intensas o estímulos visuales excesivos">
+            Luces intensas o estímulos visuales excesivos
+          </mat-option>
+          <mat-option value="Esperas prolongadas o interrupciones de actividades">
+            Esperas prolongadas o interrupciones de actividades
+          </mat-option>
+          <mat-option value="Frustración al no poder comunicar necesidades o emociones">
+            Frustración al no poder comunicar necesidades o emociones
+          </mat-option>
+          <mat-option value="Otro">Otro (especificar)</mat-option>
+        </mat-select>
+
+        @if (form.controls.triggers.hasError('required')) {
+          <mat-error>Seleccione uno o más detonantes.</mat-error>
+        }
+      </mat-form-field>
+      @if (form.controls.triggers.value.includes('Otro')) {
+        <mat-form-field appearance="outline">
+          <mat-label>Especifique otro detonante</mat-label>
+          <input matInput formControlName="triggersOther" />
+          @if (form.controls.triggersOther.hasError('required') ||
+               form.controls.triggersOther.hasError('pattern')) {
+            <mat-error>Especifique el detonante.</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Reguladores</mat-label>
+        <mat-select
+          formControlName="regulators"
+          multiple
+          (selectionChange)="onRegulatorsChange()">
+          <mat-option value="Escuchar música relajante">
+            Escuchar música relajante
+          </mat-option>
+          <mat-option value="Utilizar juguetes u objetos sensoriales">
+            Utilizar juguetes u objetos sensoriales
+          </mat-option>
+          <mat-option value="Realizar ejercicios de respiración">
+            Realizar ejercicios de respiración
+          </mat-option>
+          <mat-option value="Recibir abrazos o presión profunda (si el niño lo acepta)">
+            Recibir abrazos o presión profunda (si el niño lo acepta)
+          </mat-option>
+          <mat-option value="Realizar actividades físicas o caminatas">
+            Realizar actividades físicas o caminatas
+          </mat-option>
+          <mat-option value="Buscar un espacio tranquilo y con pocos estímulos">
+            Buscar un espacio tranquilo y con pocos estímulos
+          </mat-option>
+          <mat-option value="Otro">Otro (especificar)</mat-option>
+        </mat-select>
+
+        @if (form.controls.regulators.hasError('required')) {
+          <mat-error>Seleccione uno o más reguladores.</mat-error>
+        }
+      </mat-form-field>
+      @if (form.controls.regulators.value.includes('Otro')) {
+        <mat-form-field appearance="outline">
+          <mat-label>Especifique otro regulador</mat-label>
+          <input matInput formControlName="regulatorsOther" />
+          @if (form.controls.regulatorsOther.hasError('required') ||
+               form.controls.regulatorsOther.hasError('pattern')) {
+            <mat-error>Especifique el regulador.</mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <button mat-flat-button type="submit">
+        <mat-icon>save</mat-icon>
+        Registrar perfil clinico
+      </button>
+
+    </form>
+  </mat-card-content>
+</mat-card>

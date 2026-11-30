@@ -1,0 +1,23 @@
+dialog {
+  box-sizing: border-box; width: min(94vw, 1100px); max-width: 94vw;
+  min-height: 80dvh; max-height: 92dvh; overflow-y: auto;
+  margin: auto; padding: clamp(22px, 4vw, 48px);
+  border: 3px solid #b42336; border-radius: 18px; background: #fff; color: #263349;
+  box-shadow: 0 24px 80px #0005; font: inherit;
+}
+dialog::backdrop { background: #182035c9; }
+header { border-bottom: 1px solid #eed8dd; margin-bottom: 24px; padding-bottom: 18px; }
+.eyebrow { color: #a01c30; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
+h1 { font-size: clamp(25px, 4vw, 38px); line-height: 1.2; margin: 14px 0; color: #991d30; }
+h2 { font-size: 20px; }
+p, li { line-height: 1.6; }
+.summary { display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; padding: 16px; border-radius: 10px; background: #fff3e8; }
+.detail { margin-top: 24px; }
+.description { overflow-wrap: anywhere; white-space: pre-wrap; }
+li { margin-bottom: 10px; }
+button { display: block; margin-top: 24px; padding: 16px 24px; min-height: 48px; border: 0; border-radius: 10px; background: #a91e33; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+button:focus-visible { outline: 3px solid #335db0; outline-offset: 4px; }
+button:disabled { opacity: .6; cursor: wait; }
+.error, .connection-warning { padding: 12px; background: #fff1e6; color: #7e3210; border-radius: 8px; }
+.connection-warning { margin: 0; }
+@media(max-width: 600px) { dialog { width: 96vw; max-width: 96vw; padding: 20px; } button { width: 100%; } }
