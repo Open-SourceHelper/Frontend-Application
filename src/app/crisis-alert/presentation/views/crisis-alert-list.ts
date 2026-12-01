@@ -143,9 +143,9 @@ export class CrisisAlertList implements OnInit {
 
   selectChild(childId: string): void {
     if (this.selectionLocked || !this.children().some(child => child.id === childId)) return;
+    this.bracelet.stop();
     this.childId = childId;
     this.api.selectChild(childId);
-    this.bracelet.stop();
     this.bracelet.acknowledge();
     this.description = ''; this.success.set(''); this.braceletMessage.set('');
     this.alerts.set([]); this.braceletHistory.set([]); this.notifications.set([]);
