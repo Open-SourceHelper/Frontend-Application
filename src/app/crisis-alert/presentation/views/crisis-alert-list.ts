@@ -6,6 +6,8 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { AlertContextApi, AlertChild } from '../../infrastructure/alert-context.api';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { catchError, concatMap, EMPTY, finalize, from, map, Observable, tap } from 'rxjs';
@@ -24,7 +26,7 @@ import { CaregiverAuthorizationJsonServerAdapter } from '../../infrastructure/ca
 @Component({
   selector: 'app-crisis-alert-list',
   standalone: true,
-  imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule],
+  imports: [DatePipe, FormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatIconModule, MatSelectModule],
   providers: [
     CrisisAlertService,
     BraceletSimulator,
@@ -46,7 +48,15 @@ export class CrisisAlertList implements OnInit {
   readonly failedHistory = signal<{ eventId: string; childId: string; type: BraceletEventType }[]>([]);
   readonly historyLabels = braceletEventLabels;
   private historyReadVersion = 0;
-  readonly springSession = inject(LocalSpringApi).session;
+  private readonly api = inject(LocalSpringApi);
+  private readonly context = inject(AlertContextApi);
+  readonly springSession = this.api.session;
+  readonly children = signal<AlertChild[]>([]);
+  readonly childrenLoading = signal(false);
+  readonly childrenError = signal('');
+  private alertReadVersion = 0;
+  readonly responsibleName = [this.springSession?.firstName, this.springSession?.lastName].filter(Boolean).join(' ')
+    || this.springSession?.email || 'Responsable de cuidado';
   readonly canManageAlerts = this.springSession?.role !== UserRole.PSYCHOLOGIST;
 
   readonly alerts = signal<CrisisAlert[]>([]);
@@ -61,8 +71,8 @@ export class CrisisAlertList implements OnInit {
     DISCONNECTED: 'Sin conexión durante 1 segundo', CONNECTED: 'Conectada',
   };
 
-  childId = 'child-001';
-  caregiverId = 'caregiver-alert-001';
+  childId = this.springSession?.localSpring?.iam ? '' : 'child-001';
+  caregiverId = this.springSession?.id ?? 'caregiver-alert-001';
   description = '';
 
   ngOnInit(): void {
@@ -78,22 +88,68 @@ export class CrisisAlertList implements OnInit {
       ).subscribe();
     }
     this.bracelet.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.sendAlert(true));
-    this.refresh();
+    if (this.springSession?.localSpring?.iam) this.loadChildren();
+    else this.refresh();
   }
 
   refresh(): void {
-    if (!this.canManageAlerts) return;
+    if (!this.canManageAlerts || !this.childId) return;
+    const version = ++this.alertReadVersion;
     this.error.set('');
     this.loadBraceletHistory();
     this.loading.set(true);
-    this.service.list(this.childId).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => this.loading.set(false))).subscribe({
-      next: items => this.alerts.set(items),
-      error: () => this.error.set('No se pudieron cargar las alertas. Inténtalo de nuevo.')
+    this.service.list(this.childId).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => { if (version === this.alertReadVersion) this.loading.set(false); })).subscribe({
+      next: items => { if (version === this.alertReadVersion) this.alerts.set(items); },
+      error: () => { if (version === this.alertReadVersion) this.error.set('No se pudieron cargar las alertas. Inténtalo de nuevo.'); }
     });
     this.service.inbox(this.caregiverId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: items => this.notifications.set(items),
       error: () => this.error.set('No se pudieron cargar los avisos internos. Pulsa Actualizar para reintentar.')
     });
+  }
+
+
+  get selectedChildName(): string {
+    const child = this.children().find(row => row.id === this.childId);
+    return child ? [child.firstName, child.lastName].join(' ') : 'Perfil infantil';
+  }
+
+  get selectionLocked(): boolean {
+    return this.busy() || this.loading() || this.childrenLoading() || this.failedHistory().length > 0
+      || this.bracelet.needsManualAlert() || ['MONITORING', 'DISCONNECTED'].includes(this.bracelet.state());
+  }
+
+  loadChildren(): void {
+    this.childrenLoading.set(true);
+    this.childrenError.set('');
+    this.context.children().pipe(
+      takeUntilDestroyed(this.destroyRef), finalize(() => this.childrenLoading.set(false)),
+    ).subscribe({
+      next: children => {
+        this.children.set(children);
+        const preferred = this.api.session?.localSpring?.childId || this.route.snapshot.queryParamMap.get('childId');
+        this.childId = children.some(child => child.id === preferred) ? preferred! : children[0]?.id ?? '';
+        this.api.selectChild(this.childId);
+        this.alerts.set([]); this.braceletHistory.set([]); this.notifications.set([]);
+        if (this.childId) this.refresh();
+      },
+      error: () => {
+        this.childId = '';
+        this.alerts.set([]); this.braceletHistory.set([]); this.notifications.set([]);
+        this.childrenError.set('No pudimos consultar los perfiles autorizados. Reintenta antes de registrar una alerta.');
+      },
+    });
+  }
+
+  selectChild(childId: string): void {
+    if (this.selectionLocked || !this.children().some(child => child.id === childId)) return;
+    this.childId = childId;
+    this.api.selectChild(childId);
+    this.bracelet.stop();
+    this.bracelet.acknowledge();
+    this.description = ''; this.success.set(''); this.braceletMessage.set('');
+    this.alerts.set([]); this.braceletHistory.set([]); this.notifications.set([]);
+    this.refresh();
   }
 
   activate(): void {
@@ -113,7 +169,7 @@ export class CrisisAlertList implements OnInit {
   }
 
   canSimulate(): boolean {
-    return this.canManageAlerts && !this.busy() && !this.loading()
+    return this.canManageAlerts && !this.busy() && !this.loading() && !this.childrenLoading()
       && !!this.childId.trim() && !!this.caregiverId.trim()
       && !this.bracelet.needsManualAlert()
       && this.bracelet.state() !== 'MONITORING' && this.bracelet.state() !== 'DISCONNECTED'
@@ -121,7 +177,7 @@ export class CrisisAlertList implements OnInit {
   }
 
   private sendAlert(automatic: boolean): void {
-    if (this.busy() || !this.canManageAlerts) return;
+    if (this.busy() || !this.canManageAlerts || !this.childId || this.childrenLoading()) return;
     // A manual intervention cancels the scheduled automatic event, including reconnection.
     if (!automatic) this.bracelet.stop();
     this.busy.set(true);
@@ -171,7 +227,7 @@ export class CrisisAlertList implements OnInit {
         this.braceletHistory.set(rows);
         if (!this.failedHistory().length) this.historyError.set('');
       }},
-      error: () => this.historyError.set('No se pudo consultar el historial de la pulsera. Pulsa Actualizar.'),
+      error: () => { if (version === this.historyReadVersion) this.historyError.set('No se pudo consultar el historial de la pulsera. Pulsa Actualizar.'); },
     });
   }
 
