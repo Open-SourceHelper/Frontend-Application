@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { AlertContextApi } from '../../infrastructure/alert-context.api';
 import { Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, forkJoin } from 'rxjs';
@@ -14,6 +15,8 @@ import { BraceletHistoryApi, BraceletHistoryEvent, braceletEventLabels } from '.
 export class UrgentAlertGate {
   readonly inbox = inject(ProfessionalAlertInbox);
   private readonly historyApi = inject(BraceletHistoryApi);
+  private readonly context = inject(AlertContextApi);
+  readonly childName = signal('Perfil infantil asignado');
   private readonly destroyRef = inject(DestroyRef);
   readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('urgentDialog');
   readonly detail = signal<ProfessionalAlert | null>(null);
@@ -31,6 +34,15 @@ export class UrgentAlertGate {
       if (alert) {
         if (this.shownId !== alert.id) {
           this.shownId = alert.id;
+          this.childName.set('Perfil infantil asignado');
+          this.context.children().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+            next: children => {
+              if (this.inbox.current()?.id !== alert.id) return;
+              const child = children.find(row => row.id === alert.childId);
+              if (child) this.childName.set([child.firstName, child.lastName].join(' '));
+            },
+            error: () => { /* The priority alert stays visible even if its display name cannot load. */ },
+          });
           this.detail.set(null);
           this.history.set([]);
           this.error.set('');
