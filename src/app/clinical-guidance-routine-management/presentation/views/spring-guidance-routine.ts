@@ -1,3 +1,4 @@
+import { ACTIVITY_LABELS, ROUTINE_LABELS } from './routine-labels';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -54,6 +55,7 @@ interface Patient {
 }
 
 @Component({
+  selector: 'app-spring-guidance-routine',
   imports: [FormsModule, RouterLink, RouterLinkActive, MatIconModule],
   templateUrl: './spring-guidance-routine.html',
   styleUrls: ['./guidance-routine-overview.css', './spring-guidance-routine.css'],
@@ -112,6 +114,8 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
     try { this.audio ??= new AudioContext(); await this.audio.resume(); this.soundReady.set(this.audio.state === 'running'); }
     catch { this.feedback.set('El navegador no pudo activar el sonido. Los avisos visuales siguen disponibles.'); }
   }
+  protected readonly routineLabels = ROUTINE_LABELS;
+  protected readonly activityLabels = ACTIVITY_LABELS;
   routineTitle = '';
   routineDate = '';
   activityTitle = '';

@@ -26,3 +26,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .visual-preview { margin: 1rem 0; }
 .visual-preview img { display: block; max-width: min(100%, 28rem); max-height: 22rem; object-fit: contain; }
 .visual-preview figcaption { margin: 0.3rem 0 0.6rem; }
+
+.label-options { display: flex; gap: .5rem; flex-wrap: wrap; }
+.label-options button { min-height: 2.25rem; border-radius: 2rem; }
+.label-options button[aria-pressed="true"] { background: #512681; color: white; }

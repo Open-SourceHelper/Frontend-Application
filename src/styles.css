@@ -39,3 +39,17 @@ body {
   --mat-card-outlined-container-shape: .9rem;
   --mat-card-outlined-outline-color: var(--kinemo-border);
 }
+
+/* BC04 */
+app-layout .content-shell:has(> .page-content > :is(
+  app-clinical-guideline-list,
+  app-routine-form,
+  app-guidance-routine-overview,
+  app-routine-list,
+  app-routine-execution,
+  app-practical-guide-list,
+  app-spring-guidance-routine,
+  app-patient-list
+)) {
+  background: #fff;
+}

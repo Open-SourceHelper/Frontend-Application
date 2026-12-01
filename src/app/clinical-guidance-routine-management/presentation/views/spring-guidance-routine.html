@@ -51,8 +51,20 @@
       }
       @if (section === 'new' && canManage) {
         <form (ngSubmit)="createRoutine()" #routineForm="ngForm">
+          <div class="label-options" role="group" aria-label="Nombres sugeridos de rutina">
+            @for (label of routineLabels; track label) {
+              <button type="button" class="secondary" [attr.aria-pressed]="routineTitle === label"
+                      (click)="routineTitle = label">{{ label }}</button>
+            }
+          </div>
           <label>Nombre de la rutina <input [disabled]="busy()" name="routineTitle" [(ngModel)]="routineTitle" maxlength="120" required></label>
           <label>Fecha <input [disabled]="busy()" name="routineDate" type="date" [(ngModel)]="routineDate" required></label>
+          <div class="label-options" role="group" aria-label="Actividades sugeridas">
+            @for (label of activityLabels; track label) {
+              <button type="button" class="secondary" [attr.aria-pressed]="activityTitle === label"
+                      (click)="activityTitle = label">{{ label }}</button>
+            }
+          </div>
           <label>Primera actividad <input [disabled]="busy()" name="activityTitle" [(ngModel)]="activityTitle" maxlength="120" required></label>
           <label>Duración en minutos <input [disabled]="busy()" name="duration" type="number" [(ngModel)]="duration" min="1" max="240" required></label>
           <button [disabled]="busy() || routineForm.invalid || !routineTitle.trim() || !activityTitle.trim()">Guardar rutina</button>
@@ -144,6 +156,12 @@
           </ul>
           @if (section === 'edit' && canManage) {
             <form (ngSubmit)="addActivity(routine)" #extra="ngForm">
+              <div class="label-options" role="group" aria-label="Actividades sugeridas">
+                @for (label of activityLabels; track label) {
+                  <button type="button" class="secondary" [attr.aria-pressed]="extraActivity.title === label"
+                          (click)="extraActivity.title = label">{{ label }}</button>
+                }
+              </div>
               <label>Nueva actividad <input name="extraTitle" [(ngModel)]="extraActivity.title" maxlength="120" required></label>
               <label>Duración de la nueva actividad <input name="extraDuration" type="number" [(ngModel)]="extraActivity.duration" min="1" max="240" required></label>
               <button [disabled]="extra.invalid || !extraActivity.title.trim()">Agregar actividad</button>
