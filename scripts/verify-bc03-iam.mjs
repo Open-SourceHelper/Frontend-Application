@@ -94,9 +94,13 @@ try {
   await ready();
   const selector=family.getByRole('combobox',{name:'Perfil del niño',exact:true});
   assert.match(await selector.innerText(),/Mateo/);
+  await family.getByRole('listbox').waitFor({state:'hidden'});
   await selector.click();await family.getByRole('option',{name:'Lucía Verificación',exact:true}).click();
+  await family.getByRole('listbox').waitFor({state:'hidden'});
   await ready();assert.match(await selector.innerText(),/Lucía/);
+  await family.getByRole('listbox').waitFor({state:'hidden'});
   await selector.click();await family.getByRole('option',{name:'Mateo Verificación',exact:true}).click();
+  await family.getByRole('listbox').waitFor({state:'hidden'});
   await ready();
   await family.getByRole('button',{name:'Iniciar simulación (evento en 5 s)',exact:true}).click();
   assert.equal(await selector.getAttribute('aria-disabled'),'true');
