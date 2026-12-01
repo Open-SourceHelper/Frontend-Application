@@ -27,3 +27,13 @@ La base local normal se guarda en data/kinemo y conserva los datos entre reinici
 Ejecutar npm test -- --watch=false --browsers=ChromeHeadless y npm run build. Se comprueban la selección IAM, perfiles vacíos, aislamiento de sesiones, historial, revisión obligatoria y recuperación de red. La validación del navegador registra cuentas, crea perfiles, autoriza al psicólogo y acepta una invitación antes de probar BC03.
 
 Los cambios se conservan en feature/bc03-crisis-alert-management hasta su revisión.
+
+## Repetir el recorrido en navegador
+
+Usar una API local aislada con base temporal y un frontend conectado al mismo origen permitido por CORS. No ejecutar esta prueba contra Render ni contra cuentas personales.
+
+La herramienta de navegador es opcional: npm install --no-save --package-lock=false playwright. Si no se utiliza un Chrome ya instalado, instalar el navegador de Playwright con npx playwright install chromium.
+
+Definir BC03_TEST_FRONTEND con el origen HTTP local del frontend; por defecto se utiliza http://127.0.0.1:14212. CHROME_BIN puede apuntar al ejecutable local de Chrome. Ejecutar node scripts/verify-bc03-iam.mjs.
+
+El recorrido crea cuentas ficticias con correos únicos y contraseñas aleatorias en memoria, acepta una invitación y autoriza un profesional. No utiliza credenciales predeterminadas. Guarda el resultado y capturas en artifacts/bc03-browser, carpeta excluida de Git. La prueba comprueba las transiciones del selector antes de continuar para evitar resultados dependientes de sus animaciones.
