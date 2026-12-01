@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { AlertContextApi } from '../../infrastructure/alert-context.api';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { UrgentAlertGate } from './urgent-alert-gate';
@@ -22,6 +23,7 @@ describe('Priority professional alert dialog', () => {
       providers: [
         { provide: ProfessionalAlertInbox, useValue: inbox },
         { provide: BraceletHistoryApi, useValue: { list: () => of([]) } },
+        { provide: AlertContextApi, useValue: { children: () => of([{ id: '1', firstName: 'Mateo', lastName: 'Prueba' }]) } },
       ],
     }).compileComponents();
   });
@@ -30,6 +32,7 @@ describe('Priority professional alert dialog', () => {
     fixture.detectChanges();
     const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
     expect(dialog.open).toBeTrue();
+    expect(fixture.componentInstance.childName()).toBe('Mateo Prueba');
     const cancel = new Event('cancel', { cancelable: true });
     dialog.dispatchEvent(cancel);
     expect(cancel.defaultPrevented).toBeTrue();

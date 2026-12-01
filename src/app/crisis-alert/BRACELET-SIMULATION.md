@@ -1,14 +1,19 @@
-# Pulsera simulada
+# Pulsera simulada y SOS manual
 
-Esta versión conserva el formulario SOS y agrega dos escenarios de prueba:
+La simulación educativa conserva el SOS manual. No usa sensores físicos.
 
-1. Iniciar simulación: genera automáticamente un evento después de cinco segundos.
-2. Probar fallo de 1 s: el evento ocurre durante una desconexión y no se transmite. Tras reconectar, sigue siendo necesaria la intervención manual.
+- Iniciar simulación: genera un evento de prueba en cinco segundos y solicita una alerta autenticada.
+- Probar fallo de 1 s: registra una desconexión, una señal no transmitida y la reconexión. Se utiliza SOS manual para registrar la contingencia.
+- Cancelar simulación: detiene el evento pendiente y registra la detención.
+- Pulsar SOS manual antes de los cinco segundos cancela el evento automático pendiente.
+- El backend evita dos alertas abiertas para el mismo niño.
 
-Solo se ejecuta un evento por inicio. Puede cancelarse y no continúa al salir de la pantalla. Si se pulsa SOS antes del evento, se cancela el envío automático pendiente. No se reintenta automáticamente un evento fallido.
+## Uso actual
 
-El backend debe incluir POST /api/v1/crisis-alerts/simulated-bracelet-events. El modo de desarrollo con JSON Server conserva su propio adaptador de prueba. La página de alertas tiene fondo blanco.
+Iniciar sesión en /login con una cuenta registrada. Abrir Alertas de cuidado y elegir el niño por su nombre. La cuenta debe ser familiar o cuidadora con acceso vigente. Una cuenta sin perfiles necesita registrar un niño o revisar Mis vinculaciones.
 
-Para probar con Spring Boot: npm start, abrir /backend-local, seleccionar Familia o Cuidador y abrir Alertas de cuidado. Cerrar cualquier alerta abierta antes de iniciar otra simulación.
+El backend expone POST /api/v1/crisis-alerts/simulated-bracelet-events y autentica mediante JWT de IAM. El cuidador o familiar responsable se obtiene de la sesión, sin introducir IDs manualmente. La versión normal no depende de JSON Server ni de /backend-local.
 
-Pruebas: npm test -- --watch=false --browsers=ChromeHeadless y npm run build. Las pruebas comprueban los temporizadores, la contingencia, la cancelación al salir y el bloqueo de envíos simultáneos.
+El historial permite comprobar cuándo se detuvo o perdió conexión la pulsera. El psicólogo autorizado recibe un aviso prioritario; su confirmación es independiente del seguimiento y cierre de la alerta.
+
+Los eventos se generan mientras la pantalla permanece abierta. No se reintenta automáticamente una señal perdida; la intervención manual sigue disponible.
