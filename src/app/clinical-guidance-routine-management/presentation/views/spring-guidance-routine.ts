@@ -1,4 +1,5 @@
 import { ACTIVITY_LABELS, ROUTINE_LABELS } from './routine-labels';
+import { GuidelineDraft, GuidelineTemplates } from '../components/guideline-templates';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -56,7 +57,7 @@ interface Patient {
 
 @Component({
   selector: 'app-spring-guidance-routine',
-  imports: [FormsModule, RouterLink, RouterLinkActive, MatIconModule],
+  imports: [FormsModule, RouterLink, RouterLinkActive, MatIconModule, GuidelineTemplates],
   templateUrl: './spring-guidance-routine.html',
   styleUrls: ['./guidance-routine-overview.css', './spring-guidance-routine.css'],
 })
@@ -81,6 +82,9 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   readonly guidelines = signal<Guideline[]>([]);
   readonly guides = signal<Guide[]>([]);
   readonly patients = signal<Patient[]>([]);
+  readonly patientName = signal('');
+  templateApplied = false;
+  templateReviewed = false;
   private readonly clock = toSignal(interval(1000).pipe(map(() => Date.now())), { initialValue: Date.now() });
   readonly preview = signal<{ url: string; name: string } | null>(null);
 
@@ -247,6 +251,11 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   }
 
   saveGuideline(): void {
+    if (!this.professional || !this.childId || this.busy()) return;
+    if (this.templateApplied && !this.templateReviewed) {
+      this.error.set('Revisa y adapta el borrador al paciente antes de guardarlo.');
+      return;
+    }
     const payload = { title: this.guidelineTitle.trim(), instructions: this.instructions.trim() };
     const editing = this.editingGuideline;
     void this.save(editing ? 'PUT' : 'POST', editing ? '/clinical-guidelines/' + editing : '/clinical-guidelines',
@@ -258,12 +267,26 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
     this.editingGuideline = guideline.id;
     this.guidelineTitle = guideline.title;
     this.instructions = guideline.instructions;
+    this.templateApplied = false;
+    this.templateReviewed = false;
+  }
+
+  applyGuidelineTemplate(draft: GuidelineDraft): void {
+    if (!this.professional || !this.childId || this.editingGuideline || this.busy()) return;
+    this.guidelineTitle = draft.title;
+    this.instructions = draft.instructions;
+    this.templateApplied = true;
+    this.templateReviewed = false;
+    this.error.set('');
+    this.feedback.set('Plantilla cargada como borrador editable. Todavía no se ha guardado ni publicado.');
   }
 
   cancelEdit(): void {
     this.editingGuideline = '';
     this.guidelineTitle = '';
     this.instructions = '';
+    this.templateApplied = false;
+    this.templateReviewed = false;
   }
 
   changeGuidelineStatus(guideline: Guideline, action: 'publish' | 'archive'): void {
@@ -294,16 +317,19 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
       return;
     }
     const query = '?childId=' + encodeURIComponent(this.childId);
-    const [routines, guidelines, guides, patients] = await Promise.all([
+    const [routines, guidelines, guides, patients, children] = await Promise.all([
       firstValueFrom(this.api.request<Routine[]>('GET', '/routines' + query)),
       firstValueFrom(this.api.request<Guideline[]>('GET', '/clinical-guidelines' + query)),
       firstValueFrom(this.api.request<Guide[]>('GET', '/practical-guides' + query)),
       this.professional ? firstValueFrom(this.api.request<Patient[]>('GET', '/patients')) : [],
+      this.professional && this.section === 'guidelines' ? firstValueFrom(this.api.request<{id:number;firstName:string;lastName:string}[]>('GET', '/children/accessible')) : [],
     ]);
     this.routines.set(routines);
     this.guidelines.set(guidelines);
     this.guides.set(guides);
     this.patients.set(patients);
+    const child = children.find(item => String(item.id) === this.childId);
+    this.patientName.set(child ? child.firstName + ' ' + child.lastName : '');
   }
 
   private async save(method: string, path: string, body: unknown, message: string, reset?: () => void): Promise<void> {
@@ -332,6 +358,7 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
         this.guidelines.set([]);
         this.guides.set([]);
         this.patients.set([]);
+        this.patientName.set('');
         this.error.set('Tu cuenta no tiene acceso a las orientaciones y rutinas de este perfil.');
       } else {
         this.error.set(error instanceof HttpErrorResponse && error.error?.message

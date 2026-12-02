@@ -177,13 +177,20 @@
   @if (section === 'guidelines') {
     <section class="content-section" [inert]="busy()" aria-labelledby="guidelines-section">
       <h2 id="guidelines-section">Pautas clínicas</h2>
+      @if (professional) { <p><strong>Paciente seleccionado: {{ patientName() || ('Perfil ' + childId) }}</strong></p> }
       <p>{{ professional ? 'Guarda un borrador y revísalo antes de publicarlo. La familia y los cuidadores autorizados lo verán cuando pulses Publicar pauta.' : 'Aquí aparecen las pautas publicadas por el profesional asignado a este perfil.' }}</p>
       @if (professional) {
+        @if (!editingGuideline) {
+          <app-guideline-templates [disabled]="busy() || !childId" [hasDraft]="!!guidelineTitle.trim() || !!instructions.trim()" (draftSelected)="applyGuidelineTemplate($event)" />
+        }
         <form (ngSubmit)="saveGuideline()" #guidelineForm="ngForm">
-          <label>Título de la pauta <input [disabled]="busy()" name="title" [(ngModel)]="guidelineTitle" maxlength="160" required></label>
-          <label>Indicaciones <textarea [disabled]="busy()" name="instructions" [(ngModel)]="instructions" maxlength="4000" required></textarea></label>
+          <label>Título de la pauta <input [disabled]="busy()" name="title" [(ngModel)]="guidelineTitle" (ngModelChange)="templateReviewed = false" maxlength="160" required></label>
+          <label>Indicaciones <textarea [disabled]="busy()" name="instructions" [(ngModel)]="instructions" (ngModelChange)="templateReviewed = false" maxlength="4000" rows="12" required></textarea></label>
+          @if (templateApplied) {
+            <label class="template-review"><input type="checkbox" name="templateReviewed" [(ngModel)]="templateReviewed"> Revisé y adapté este borrador al paciente seleccionado.</label>
+          }
           <div class="entry-actions">
-            <button [disabled]="busy() || guidelineForm.invalid || !guidelineTitle.trim() || !instructions.trim()">Guardar borrador</button>
+            <button [disabled]="busy() || !childId || guidelineForm.invalid || !guidelineTitle.trim() || !instructions.trim() || (templateApplied && !templateReviewed)">Guardar borrador</button>
             @if (editingGuideline) { <button class="secondary" type="button" (click)="cancelEdit()">Cancelar edición</button> }
           </div>
         </form>

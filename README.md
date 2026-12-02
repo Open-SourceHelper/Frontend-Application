@@ -76,3 +76,11 @@ El ingreso normal completa la autenticación sin consultar dos veces los perfile
 Al abrir el formulario se envía una sola solicitud anónima a /health para iniciar antes el servicio si está suspendido; se cancela al salir. No es un proceso periódico para mantener el servicio despierto. Este ajuste no elimina la suspensión del plan Free de Render ni garantiza un tiempo fijo de ingreso. El algoritmo y el costo de protección de contraseñas permanecen sin cambios.
 
 La interfaz permite editar, publicar o archivar una pauta únicamente a su profesional autor. El backend conserva su propia comprobación de autorización.
+
+## Plantillas editables de pautas (BC04)
+
+Psicología → Orientaciones y rutinas → Pautas clínicas muestra el nombre del paciente seleccionado y tres estructuras de redacción: organización de una rutina, anticipación de un cambio de actividad y seguimiento de observaciones. Al seleccionar una se completan título e indicaciones; si ya hay texto se solicita confirmar su reemplazo.
+
+El profesional debe adaptar y confirmar la revisión del borrador antes de guardarlo. Cualquier edición posterior vuelve a exigir esa confirmación. La selección no envía una pauta a la API ni la publica: Guardar borrador utiliza el endpoint existente y Publicar pauta sigue siendo una acción separada. Familia y cuidadores autorizados consultan únicamente pautas publicadas.
+
+Son bases para redactar, no tratamientos validados, diagnósticos ni recomendaciones clínicas automáticas. Se conserva la escritura manual. Las plantillas no requieren un nuevo endpoint, tabla ni credenciales de Render; se guardan como pautas individuales usando las comprobaciones de IAM y autorización existentes. El rediseño adicional del historial por rol permanece pendiente.
