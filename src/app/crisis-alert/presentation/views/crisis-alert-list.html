@@ -16,6 +16,31 @@
     <p>Las alertas están disponibles para la familia y su red de cuidado autorizada.</p>
     <a routerLink="/observations">Abrir Historial de episodios</a>
   } @else {
+  @if (springSession?.localSpring?.iam) {
+    <section class="context-panel" aria-labelledby="context-heading">
+      <div><p class="eyebrow">Cuidado personalizado</p><h2 id="context-heading">Perfil seleccionado</h2></div>
+      @if (childrenLoading()) { <p role="status">Consultando perfiles autorizados…</p> }
+      @if (childrenError()) {
+        <p role="alert" class="feedback error">{{ childrenError() }}</p>
+        <button mat-stroked-button type="button" (click)="loadChildren()">Reintentar perfiles</button>
+      } @else if (!childrenLoading() && !children().length) {
+        <p>Aún no tienes perfiles infantiles disponibles. Registra un niño o revisa tus vinculaciones para comenzar.</p>
+        <a mat-stroked-button routerLink="/my-care">Revisar mis vinculaciones</a>
+        @if (springSession?.role === 'PARENT') { <a mat-button routerLink="/child-profile">Registrar perfil infantil</a> }
+      } @else if (children().length) {
+        <mat-form-field appearance="outline">
+          <mat-label>Perfil del niño</mat-label>
+          <mat-select [value]="childId" [disabled]="selectionLocked" (selectionChange)="selectChild($event.value)">
+            @for (child of children(); track child.id) {
+              <mat-option [value]="child.id">{{ child.firstName }} {{ child.lastName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <p class="session-note"><mat-icon aria-hidden="true">verified_user</mat-icon> Sesión de {{ responsibleName }}</p>
+      }
+    </section>
+  }
+  @if (!springSession?.localSpring?.iam || childId) {
   <section class="bracelet-panel" aria-labelledby="bracelet-heading">
     <div>
       <p class="eyebrow">Demostración</p>
@@ -51,6 +76,9 @@
       </mat-card-header>
       <mat-card-content>
         <form (ngSubmit)="activate()" class="alert-form">
+          @if (springSession?.localSpring?.iam) {
+            <div class="patient-summary"><strong>{{ selectedChildName }}</strong><span>{{ responsibleName }} · Responsable de la sesión</span></div>
+          } @else {
           <mat-form-field appearance="outline">
             <mat-label>Perfil del niño</mat-label>
             <input matInput name="childId" [(ngModel)]="childId" [readonly]="!!springSession" required maxlength="80">
@@ -61,6 +89,8 @@
             <input matInput name="caregiverId" [(ngModel)]="caregiverId" [readonly]="!!springSession" required maxlength="80">
           </mat-form-field>
 
+
+          }
           <mat-form-field appearance="outline">
             <mat-label>¿Qué está sucediendo? (opcional)</mat-label>
             <textarea
@@ -146,7 +176,7 @@
             <span class="alert-date">{{ alert.createdAt | date:'dd/MM/yyyy · HH:mm' }}</span>
           </div>
           <p class="alert-description">{{ alert.description || 'Alerta sin descripción adicional.' }}</p>
-          <p class="alert-meta">Registrada por {{ alert.caregiverId }}
+          <p class="alert-meta">Registrada por {{ alert.caregiverId === caregiverId ? responsibleName : 'un integrante de la red de cuidado' }}
             @if (!springSession) { · {{ alert.notifiedCaregiverIds.length }} destinatario(s) de avisos internos }</p>
           <div class="alert-actions">
             @if (alert.status === 'CLOSED') {
@@ -194,7 +224,7 @@
         <mat-card class="notification-card">
           <mat-card-content>
             <strong>{{ historyLabels[event.type] }}</strong>
-            <p>{{ event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }} · Perfil {{ event.childId }} · Responsable {{ event.actorId }}</p>
+            <p>{{ event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }} · {{ selectedChildName }} · {{ event.actorId === caregiverId ? responsibleName : 'Integrante de la red' }}</p>
           </mat-card-content>
         </mat-card>
       } @empty {
@@ -215,7 +245,7 @@
           <mat-icon aria-hidden="true">notifications_none</mat-icon>
           <div>
             <strong>Aviso de cuidado</strong>
-            <p>Perfil: {{ notification.childId }} · {{ notification.createdAt | date:'dd/MM/yyyy · HH:mm' }}</p>
+            <p>Aviso para un perfil de tu red · {{ notification.createdAt | date:'dd/MM/yyyy · HH:mm' }}</p>
           </div>
         </div>
       </mat-card-content>
@@ -224,6 +254,7 @@
     <div class="empty-state small">
       <p>No tienes avisos internos registrados.</p>
     </div>
+  }
   }
   }
 </section>

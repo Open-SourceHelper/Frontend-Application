@@ -44,3 +44,6 @@ __screenshots__/
 Thumbs.db
 
 /public/kinemo-runtime.json
+
+# Local browser verification output; never commit test session artifacts.
+/artifacts/

@@ -31,6 +31,17 @@ describe('Professional inbox session isolation', () => {
     expect(inbox.hasPending()).toBeFalse();
     TestBed.resetTestingModule();
   }));
+  it('does not clear a mandatory alert when the same account selects another patient', fakeAsync(() => {
+    const { user, request, inbox } = setup();
+    request.and.returnValue(of([{ id: 'a', childId: '1' }]));
+    tick(2000);
+    const count = request.calls.count();
+    user.set({ id: '7003', role: UserRole.PSYCHOLOGIST });
+    TestBed.tick();
+    expect(inbox.current()?.id).toBe('a');
+    expect(request.calls.count()).toBe(count);
+    TestBed.resetTestingModule();
+  }));
   it('keeps confirmed alerts hidden if an older poll response arrives', fakeAsync(() => {
     const { request, inbox } = setup();
     request.and.returnValue(of([{ id: 'a', childId: '1' }]));

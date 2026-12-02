@@ -16,14 +16,19 @@ export class ProfessionalAlertInbox {
   readonly hasPending = computed(() => this.rows().length > 0);
   readonly connectionError = signal('');
 
+  // Patient selection and profile edits must not reset an unread mandatory alert.
+  private readonly professionalAccount = computed(() => {
+    const user = this.auth.getCurrentUser();
+    return user?.role === UserRole.PSYCHOLOGIST && this.spring.session ? user.id : null;
+  });
+
   constructor() {
     effect(onCleanup => {
-      const user = this.auth.getCurrentUser();
-      const session = this.spring.session;
+      const accountId = this.professionalAccount();
       this.rows.set([]);
       this.confirmed.clear();
       this.connectionError.set('');
-      if (user?.role !== UserRole.PSYCHOLOGIST || !session) return;
+      if (!accountId) return;
       const subscription = timer(0, 2000).pipe(
         exhaustMap(() => this.spring.request<ProfessionalAlert[]>('GET', '/crisis-alerts/professional-notifications').pipe(
           catchError(() => {
