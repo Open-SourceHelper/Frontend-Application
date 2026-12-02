@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-12-02T22:35:04.972Z",
+  "environment": "isolated local H2; not Render PostgreSQL",
+  "passed": true,
+  "checks": [
+    "professional signs in with IAM",
+    "three template buttons render with selected patient name",
+    "choosing a template fills fields without saving",
+    "review checkbox required to save",
+    "edited draft saved through existing POST endpoint",
+    "draft persists after browser reload",
+    "separate Publish button transitions to PUBLISHED",
+    "family GET returns exact edited published content",
+    "browser console contains no errors"
+  ],
+  "http": {
+    "method": "GET",
+    "path": "/api/v1/clinical-guidelines?childId=1",
+    "status": 200,
+    "matchedStatus": "PUBLISHED"
+  }
+}
