@@ -50,8 +50,7 @@ mat-nav-list a.active {
 .page-content { flex: 1; padding: clamp(.8rem, 3vw, 2rem); min-width: 0; }
 
 .content-shell {
-  background: radial-gradient(ellipse at 95% 0, #e9f7f1, transparent 38%),
-    radial-gradient(ellipse at 8% 0, #ede2fc, transparent 42%), #fbf9fe;
+  background: #fff;;
 }
 .sidenav { background: linear-gradient(180deg, #f5edff, #fbf8ff 72%); }
 .account-bar {
