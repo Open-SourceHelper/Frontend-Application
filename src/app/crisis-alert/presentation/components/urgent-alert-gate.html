@@ -1,37 +1,37 @@
 @if (inbox.connectionError()) {
-  <p class="connection-warning" role="status">{{ inbox.connectionError() }}</p>
+  <p class="connection-warning" role="status">{{ (inbox.connectionError()) | kinemoText }}</p>
 }
 <dialog #urgentDialog aria-labelledby="urgent-title" aria-describedby="urgent-summary" (cancel)="$event.preventDefault()">
   @if (inbox.current(); as alert) {
     <header>
-      <p class="eyebrow">Atención prioritaria · Kinemo</p>
-      <h1 id="urgent-title">Hay una alerta que necesita tu revisión</h1>
-      <p id="urgent-summary">Se ha registrado una alerta para un niño que tienes asignado. Revisa los detalles antes de continuar.</p>
+      <p class="eyebrow">{{ "Atención prioritaria · Kinemo" | kinemoText }}</p>
+      <h1 id="urgent-title">{{ "Hay una alerta que necesita tu revisión" | kinemoText }}</h1>
+      <p id="urgent-summary">{{ "Se ha registrado una alerta para un niño que tienes asignado. Revisa los detalles antes de continuar." | kinemoText }}</p>
     </header>
     <section class="summary">
-      <strong>{{ childName() }}</strong>
-      <span>{{ alert.createdAt | date:'dd/MM/yyyy · HH:mm:ss' }}</span>
+      <strong>{{ (childName()) | kinemoText }}</strong>
+      <span>{{ (alert.createdAt | date:'dd/MM/yyyy · HH:mm:ss') | kinemoText }}</span>
     </section>
-    @if (inbox.connectionError()) { <p role="alert">{{ inbox.connectionError() }}</p> }
-    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (inbox.connectionError()) { <p role="alert">{{ (inbox.connectionError()) | kinemoText }}</p> }
+    @if (error()) { <p class="error" role="alert">{{ (error()) | kinemoText }}</p> }
     @if (detail(); as details) {
-      <section class="detail" aria-label="Detalle de la alerta">
-        <h2>Detalle de la alerta</h2>
+      <section class="detail" [attr.aria-label]='"Detalle de la alerta" | kinemoText'>
+        <h2>{{ "Detalle de la alerta" | kinemoText }}</h2>
         <p class="description">{{ details.description || 'Alerta sin descripción adicional.' }}</p>
-        <p>Estado: {{ details.status === 'ACTIVE' ? 'Activa' : details.status === 'ATTENDED' ? 'En seguimiento' : 'Cerrada' }}</p>
-        <p>El aviso fue registrado por la familia o un integrante autorizado de su red de cuidado.</p>
-        <h2>Historial de la pulsera</h2>
+        <p>Estado: {{ (details.status === 'ACTIVE' ? 'Activa' : details.status === 'ATTENDED' ? 'En seguimiento' : 'Cerrada') | kinemoText }}</p>
+        <p>{{ "El aviso fue registrado por la familia o un integrante autorizado de su red de cuidado." | kinemoText }}</p>
+        <h2>{{ "Historial de la pulsera" | kinemoText }}</h2>
         <ul>
           @for (event of history(); track event.id) {
-            <li><strong>{{ historyLabels[event.type] }}</strong> · {{ event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss' }}</li>
-          } @empty { <li>No se registraron eventos de pulsera para este perfil.</li> }
+            <li><strong>{{ (historyLabels[event.type]) | kinemoText }}</strong> · {{ (event.occurredAt | date:'dd/MM/yyyy · HH:mm:ss') | kinemoText }}</li>
+          } @empty { <li>{{ "No se registraron eventos de pulsera para este perfil." | kinemoText }}</li> }
         </ul>
       </section>
-      <p>Confirmar la revisión deja constancia de que la has revisado. No cierra la crisis.</p>
-      <button type="button" [disabled]="busy()" (click)="confirm()">{{ busy() ? 'Guardando revisión…' : 'Confirmar revisión y continuar' }}</button>
+      <p>{{ "Confirmar la revisión deja constancia de que la has revisado. No cierra la crisis." | kinemoText }}</p>
+      <button type="button" [disabled]="busy()" (click)="confirm()">{{ (busy() ? 'Guardando revisión…' : 'Confirmar revisión y continuar') | kinemoText }}</button>
     } @else {
-      <p>La navegación permanecerá bloqueada hasta revisar y confirmar esta alerta.</p>
-      <button type="button" [disabled]="busy()" (click)="review()">{{ busy() ? 'Cargando alerta…' : 'Revisar alerta' }}</button>
+      <p>{{ "La navegación permanecerá bloqueada hasta revisar y confirmar esta alerta." | kinemoText }}</p>
+      <button type="button" [disabled]="busy()" (click)="review()">{{ (busy() ? 'Cargando alerta…' : 'Revisar alerta') | kinemoText }}</button>
     }
   }
 </dialog>

@@ -4,8 +4,8 @@
       <mat-icon>face</mat-icon>
     </div>
     <div class="header-content">
-      <h1>Niños registrados</h1>
-      <p>Registra y administra la información de los niños.</p>
+      <h1>{{ "Niños registrados" | kinemoText }}</h1>
+      <p>{{ "Registra y administra la información de los niños." | kinemoText }}</p>
     </div>
   </header>
 
@@ -16,13 +16,13 @@
   }
 
   @if (store.loading()) {
-    <p>Cargando información...</p>
+    <p>{{ "Cargando información..." | kinemoText }}</p>
   } @else if (store.error()) {
-    <p class="error-message">{{ store.error() }}</p>
+    <p class="error-message">{{ (store.error()) | kinemoText }}</p>
   } @else if (store.children().length === 0) {
     <mat-card>
       <mat-card-content>
-        <p>Aún no hay niños registrados.</p>
+        <p>{{ "Aún no hay niños registrados." | kinemoText }}</p>
       </mat-card-content>
     </mat-card>
   } @else {
@@ -31,33 +31,30 @@
         <mat-card class="child-card">
           <mat-card-header>
             <mat-card-title>{{ child.firstName }} {{ child.lastName }}</mat-card-title>
-            <mat-card-subtitle>ID del padre: {{ child.parentId }}</mat-card-subtitle>
+            <mat-card-subtitle>ID del padre: {{ (child.parentId) | kinemoText }}</mat-card-subtitle>
           </mat-card-header>
 
           <mat-card-content>
             @if (editingChild()?.id === child.id) {
               <div class="edit-section">
-                <h3>Editar información</h3>
+                <h3>{{ "Editar información" | kinemoText }}</h3>
 
                 <label>
-                  Nombre
-                  <input
+                  {{ "Nombre" | kinemoText }}<input
                     #editedFirstName
                     type="text"
                     [value]="child.firstName">
                 </label>
 
                 <label>
-                  Apellido
-                  <input
+                  {{ "Apellido" | kinemoText }}<input
                     #editedLastName
                     type="text"
                     [value]="child.lastName">
                 </label>
 
                 <label>
-                  Fecha de nacimiento
-                  <input
+                  {{ "Fecha de nacimiento" | kinemoText }}<input
                     #editedBirthDate
                     type="date"
                     [value]="child.birthDate | date:'yyyy-MM-dd'">
@@ -74,22 +71,20 @@
                       editedBirthDate.value
                     )">
                     <mat-icon>save</mat-icon>
-                    Guardar cambios
-                  </button>
+                    {{ "Guardar cambios" | kinemoText }}</button>
 
                   <button
                     mat-stroked-button
                     type="button"
                     [disabled]="store.loading()"
                     (click)="cancelEditing()">
-                    Cancelar
-                  </button>
+                    {{ "Cancelar" | kinemoText }}</button>
                 </div>
               </div>
             } @else {
               <p>
                 Fecha de nacimiento:
-                {{ child.birthDate | date:'dd/MM/yyyy' }}
+                {{ (child.birthDate | date:'dd/MM/yyyy') | kinemoText }}
               </p>
 
               @if (canEdit) {
@@ -100,8 +95,7 @@
                   [disabled]="store.loading()"
                   (click)="startEditing(child)">
                   <mat-icon>edit</mat-icon>
-                  Editar
-                </button>
+                  {{ "Editar" | kinemoText }}</button>
               </div>
               }
             }

@@ -1,5 +1,7 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import { ACTIVITY_LABELS, ROUTINE_LABELS } from './routine-labels';
 import { GuidelineDraft, GuidelineTemplates } from '../components/guideline-templates';
+import { PictogramPicker } from '../components/pictogram-picker';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, effect, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -57,7 +59,7 @@ interface Patient {
 
 @Component({
   selector: 'app-spring-guidance-routine',
-  imports: [FormsModule, RouterLink, RouterLinkActive, MatIconModule, GuidelineTemplates],
+  imports: [KinemoText,FormsModule, RouterLink, RouterLinkActive, MatIconModule, GuidelineTemplates, PictogramPicker],
   templateUrl: './spring-guidance-routine.html',
   styleUrls: ['./guidance-routine-overview.css', './spring-guidance-routine.css'],
 })
@@ -211,6 +213,12 @@ export class SpringGuidanceRoutine implements OnInit, OnDestroy {
   removeVisual(routine: Routine, activity: Activity, visual: VisualSupport): void {
     void this.save('DELETE', this.activityPath(routine, activity) + '/visual-supports/' + visual.id, null,
       'Apoyo visual retirado.', () => this.closePreview());
+  }
+
+  addCatalogVisual(routine: Routine, activity: Activity, file: File): void {
+    if (!this.canManage || this.busy() || activity.visuals.length >= 5) return;
+    const form = new FormData(); form.append('file', file);
+    void this.save('POST', this.activityPath(routine, activity) + '/visual-supports', form, 'Pictograma guardado como apoyo visual.');
   }
 
   openVisual(routine: Routine, activity: Activity, visual: VisualSupport): void {

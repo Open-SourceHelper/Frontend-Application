@@ -13,6 +13,7 @@ import { map } from 'rxjs';
 import { FooterContent } from '../footer-content/footer-content';
 import { LocalSpringApi } from '../../../infrastructure/local-spring-api';
 import { UserRole } from '../../../../identity-access/domain/model/user-role.enum';
+import {UiLanguage} from '../../../infrastructure/ui-language';
 
 @Component({
   selector: 'app-layout',
@@ -35,7 +36,8 @@ export class Layout {
   private readonly spring = inject(LocalSpringApi);
   private readonly router = inject(Router);
   readonly localSession = computed(() => this.spring.session);
-  readonly language = signal<'es' | 'en'>(localStorage.getItem('kinemo-navigation-language') === 'en' ? 'en' : 'es');
+  private readonly ui=inject(UiLanguage);
+  readonly language = this.ui.language;
   readonly labels = {
     es: { modules: 'Módulos de Kinemo', menu: 'Menú de módulos', profile: 'Mi perfil', login: 'Iniciar sesión', account: 'Menú de cuenta', logout: 'Cerrar sesión', language: 'Idioma de navegación' },
     en: { modules: 'Kinemo modules', menu: 'Module menu', profile: 'My profile', login: 'Sign in', account: 'Account menu', logout: 'Sign out', language: 'Navigation language' },
@@ -95,7 +97,6 @@ export class Layout {
   }
 
   setLanguage(language: 'es' | 'en'): void {
-    this.language.set(language);
-    localStorage.setItem('kinemo-navigation-language', language);
+    this.ui.setLanguage(language);
   }
 }

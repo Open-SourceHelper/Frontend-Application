@@ -2,73 +2,73 @@
   <mat-card class="profile-card">
 
     <mat-card-header>
-      <mat-card-title>Mi perfil</mat-card-title>
+      <mat-card-title>{{ "Mi perfil" | kinemoText }}</mat-card-title>
       <mat-card-subtitle>
-        {{ springProfile ? 'Datos de tu cuenta' : 'Consulta y actualiza tus datos personales' }}
+        {{ (springProfile ? 'Datos de tu cuenta' : 'Consulta y actualiza tus datos personales') | kinemoText }}
       </mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
       @if (springProfile) {
         <form #accountForm="ngForm" (ngSubmit)="saveProfile()">
-          <mat-form-field class="full-width" appearance="outline"><mat-label>Nombres</mat-label><input matInput name="firstName" [(ngModel)]="firstName" required maxlength="80"></mat-form-field>
-          <mat-form-field class="full-width" appearance="outline"><mat-label>Apellidos</mat-label><input matInput name="lastName" [(ngModel)]="lastName" required maxlength="80"></mat-form-field>
-          <mat-form-field class="full-width" appearance="outline"><mat-label>Teléfono (opcional)</mat-label><input matInput name="phone" [(ngModel)]="phone" maxlength="30"></mat-form-field>
-          <button mat-flat-button type="submit" [disabled]="loading() || accountForm.invalid">{{ loading() ? 'Guardando…' : 'Guardar datos personales' }}</button>
-          @if (message()) { <p role="status">{{ message() }}</p> }
+          <mat-form-field class="full-width" appearance="outline"><mat-label>{{ "Nombres" | kinemoText }}</mat-label><input matInput name="firstName" [(ngModel)]="firstName" required maxlength="80"></mat-form-field>
+          <mat-form-field class="full-width" appearance="outline"><mat-label>{{ "Apellidos" | kinemoText }}</mat-label><input matInput name="lastName" [(ngModel)]="lastName" required maxlength="80"></mat-form-field>
+          <mat-form-field class="full-width" appearance="outline"><mat-label>{{ "Teléfono (opcional)" | kinemoText }}</mat-label><input matInput name="phone" [(ngModel)]="phone" maxlength="30"></mat-form-field>
+          <button mat-flat-button type="submit" [disabled]="loading() || accountForm.invalid">{{ (loading() ? 'Guardando…' : 'Guardar datos personales') | kinemoText }}</button>
+          @if (message()) { <p role="status">{{ (message()) | kinemoText }}</p> }
         </form>
         <dl class="account-details">
-          @if (name) { <dt>Nombre</dt><dd>{{ name }}</dd> }
-          @if (phone) { <dt>Teléfono</dt><dd>{{ phone }}</dd> }
-          <dt>Correo electrónico</dt>
-          <dd>{{ email }}</dd>
-          <dt>Rol</dt>
-          <dd>{{ role }}</dd>
+          @if (name) { <dt>{{ "Nombre" | kinemoText }}</dt><dd>{{ (name) | kinemoText }}</dd> }
+          @if (phone) { <dt>{{ "Teléfono" | kinemoText }}</dt><dd>{{ (phone) | kinemoText }}</dd> }
+          <dt>{{ "Correo electrónico" | kinemoText }}</dt>
+          <dd>{{ (email) | kinemoText }}</dd>
+          <dt>{{ "Rol" | kinemoText }}</dt>
+          <dd>{{ (role) | kinemoText }}</dd>
         </dl>
       } @else {
       <form *ngIf="profile() as profile" #profileForm="ngForm" (ngSubmit)="saveProfile()">
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Nombres</mat-label>
+          <mat-label>{{ "Nombres" | kinemoText }}</mat-label>
           <input matInput name="firstName"
                  [(ngModel)]="profile.firstName" required />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Apellidos</mat-label>
+          <mat-label>{{ "Apellidos" | kinemoText }}</mat-label>
           <input matInput name="lastName"
                  [(ngModel)]="profile.lastName" required />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Teléfono</mat-label>
+          <mat-label>{{ "Teléfono" | kinemoText }}</mat-label>
           <input matInput name="phone"
                  [(ngModel)]="profile.phone" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Correo electrónico</mat-label>
+          <mat-label>{{ "Correo electrónico" | kinemoText }}</mat-label>
           <input matInput [value]="email" readonly />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Rol</mat-label>
+          <mat-label>{{ "Rol" | kinemoText }}</mat-label>
           <input matInput [value]="role" readonly />
         </mat-form-field>
 
         <p *ngIf="message()" class="success-message">
-          {{ message() }}
+          {{ (message()) | kinemoText }}
         </p>
 
         <button mat-flat-button type="submit"
                 class="save-button" [disabled]="loading() || profileForm.invalid">
-          {{ loading() ? 'Guardando...' : 'Guardar cambios' }}
+          {{ (loading() ? 'Guardando...' : 'Guardar cambios') | kinemoText }}
         </button>
       </form>
       <section class="profile-plan" aria-labelledby="profile-plan-title">
-        <h2 id="profile-plan-title">Mi plan</h2>
-        <p role="status">{{ planName() }}</p>
-        <a mat-stroked-button routerLink="/subscription-payment/plans">Ver planes</a>
+        <h2 id="profile-plan-title">{{ "Mi plan" | kinemoText }}</h2>
+        <p role="status">{{ (planName()) | kinemoText }}</p>
+        <a mat-stroked-button routerLink="/subscription-payment/plans">{{ "Ver planes" | kinemoText }}</a>
       </section>
       }
         <button
@@ -77,12 +77,11 @@
           class="logout-button"
           (click)="logout()"
         >
-          Cerrar sesión
-        </button>
+          {{ "Cerrar sesión" | kinemoText }}</button>
 
 
       <p *ngIf="errorMessage()" class="error-message">
-        {{ errorMessage() }}
+        {{ (errorMessage()) | kinemoText }}
       </p>
     </mat-card-content>
 

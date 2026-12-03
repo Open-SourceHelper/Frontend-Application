@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 import {
   Component,
   inject,
@@ -29,7 +30,7 @@ interface SpringNetwork {
 @Component({
   selector: 'app-care-network-list',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     CareNetworkMemberList,
     CareNetworkInvitationForm,
     CareNetworkInvitationList,

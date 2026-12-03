@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import {
   Component,
   Input,
@@ -15,20 +16,19 @@ import { ObservationEvidenceService } from '../../infrastructure/services/observ
 @Component({
   selector: 'app-observation-evidences',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [KinemoText,DatePipe, FormsModule],
   template: `
     <section>
       <h3>Evidencias</h3>
 
       @if (loading()) {
-        <p role="status">Cargando evidencias…</p>
+        <p role="status">{{ "Cargando evidencias…" | kinemoText }}</p>
       }
 
       @if (loadError()) {
-        <p role="alert">{{ loadError() }}</p>
+        <p role="alert">{{ (loadError()) | kinemoText }}</p>
         <button type="button" (click)="loadEvidences()">
-          Reintentar
-        </button>
+          {{ "Reintentar" | kinemoText }}</button>
       }
 
       @if (!loading() && !loadError()) {
@@ -39,23 +39,22 @@ import { ObservationEvidenceService } from '../../infrastructure/services/observ
               target="_blank"
               rel="noopener noreferrer"
             >
-              {{ evidence.fileName }}
+              {{ (evidence.fileName) | kinemoText }}
             </a>
 
             <p>
               Registrado:
-              {{ evidence.uploadedAt | date:'dd/MM/yyyy HH:mm' }}
+              {{ (evidence.uploadedAt | date:'dd/MM/yyyy HH:mm') | kinemoText }}
             </p>
           </article>
         } @empty {
-          <p>Todavía no hay evidencias registradas.</p>
+          <p>{{ "Todavía no hay evidencias registradas." | kinemoText }}</p>
         }
       }
 
       <form #form="ngForm" (ngSubmit)="saveEvidence()">
         <label [for]="'evidence-name-' + observationId">
-          Nombre de la evidencia
-        </label>
+          {{ "Nombre de la evidencia" | kinemoText }}</label>
 
         <input
           [id]="'evidence-name-' + observationId"
@@ -67,8 +66,7 @@ import { ObservationEvidenceService } from '../../infrastructure/services/observ
         />
 
         <label [for]="'evidence-url-' + observationId">
-          Enlace del archivo
-        </label>
+          {{ "Enlace del archivo" | kinemoText }}</label>
 
         <input
           [id]="'evidence-url-' + observationId"
@@ -81,16 +79,14 @@ import { ObservationEvidenceService } from '../../infrastructure/services/observ
         />
 
         <small>
-          Agrega el enlace de un archivo existente.
-          Este formulario no sube archivos.
-        </small>
+          {{ "Agrega el enlace de un archivo existente.\n          Este formulario no sube archivos." | kinemoText }}</small>
 
         @if (saveError()) {
-          <p role="alert">{{ saveError() }}</p>
+          <p role="alert">{{ (saveError()) | kinemoText }}</p>
         }
 
         @if (success()) {
-          <p role="status">{{ success() }}</p>
+          <p role="status">{{ (success()) | kinemoText }}</p>
         }
 
         <button
@@ -104,7 +100,7 @@ import { ObservationEvidenceService } from '../../infrastructure/services/observ
             !!loadError()
           "
         >
-          {{ saving() ? 'Guardando…' : 'Agregar evidencia' }}
+          {{ (saving() ? 'Guardando…' : 'Agregar evidencia') | kinemoText }}
         </button>
       </form>
     </section>

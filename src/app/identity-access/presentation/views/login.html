@@ -4,32 +4,31 @@
     <section class="login-brand" aria-label="Kinemo">
       <mat-icon aria-hidden="true">volunteer_activism</mat-icon>
       <span>Kinemo</span>
-      <p>Organiza el cuidado y comparte lo importante con tu red de confianza.</p>
+      <p>{{ "Organiza el cuidado y comparte lo importante con tu red de confianza." | kinemoText }}</p>
       <div class="product-video">
         <div class="product-video-label">About the Product</div>
-        <h2>Mira el video de Kinemo</h2>
-        <video controls playsinline preload="none" aria-label="Video de presentación de Kinemo">
+        <h2>{{ "Mira el video de Kinemo" | kinemoText }}</h2>
+        <video controls playsinline preload="none" [attr.aria-label]='"Video de presentación de Kinemo" | kinemoText'>
           <source src="/videos/kinemo-about-the-product.webm" type="video/webm">
-          Tu navegador no puede reproducir este video.
-          <a href="/videos/kinemo-about-the-product.webm">Abrir el video de Kinemo</a>
+          {{ "Tu navegador no puede reproducir este video." | kinemoText }}<a href="/videos/kinemo-about-the-product.webm">{{ "Abrir el video de Kinemo" | kinemoText }}</a>
         </video>
       </div>
     </section>
     <mat-card class="login-card">
-      <a class="landing-return" href="https://open-sourcehelper.github.io/Landing-Page/">← Volver a la página principal</a>
+      <app-language-switch />
+      <a class="landing-return" href="https://open-sourcehelper.github.io/Landing-Page/">{{ "← Volver a la página principal" | kinemoText }}</a>
 
     <mat-card-header>
-      <mat-card-title><h1>Bienvenido a Kinemo</h1></mat-card-title>
+      <mat-card-title><h1>{{ "Bienvenido a Kinemo" | kinemoText }}</h1></mat-card-title>
       <mat-card-subtitle>
-        Inicia sesión para continuar
-      </mat-card-subtitle>
+        {{ "Inicia sesión para continuar" | kinemoText }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
       <form (ngSubmit)="login()">
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Correo electrónico</mat-label>
+          <mat-label>{{ "Correo electrónico" | kinemoText }}</mat-label>
           <input
             matInput
             type="email"
@@ -42,7 +41,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Contraseña</mat-label>
+          <mat-label>{{ "Contraseña" | kinemoText }}</mat-label>
           <input
             matInput
             name="password"
@@ -57,19 +56,19 @@
             matSuffix
             type="button"
             (click)="hidePassword.set(!hidePassword())"
-            aria-label="Mostrar u ocultar contraseña"
+            [attr.aria-label]='"Mostrar u ocultar contraseña" | kinemoText'
           >
             <mat-icon>
-              {{ hidePassword() ? 'visibility_off' : 'visibility' }}
+              {{ (hidePassword() ? 'visibility_off' : 'visibility') | kinemoText }}
             </mat-icon>
           </button>
         </mat-form-field>
 
-        @if (notice) { <p role="status">{{ notice }}</p> }
-        @if (preparing()) { <p role="status">Estamos preparando Kinemo. Puedes completar tus datos mientras tanto.</p> }
+        @if (notice) { <p role="status">{{ (notice) | kinemoText }}</p> }
+        @if (preparing()) { <p role="status">{{ "Estamos preparando Kinemo. Puedes completar tus datos mientras tanto." | kinemoText }}</p> }
 
         <p *ngIf="errorMessage()" class="error-message" role="alert">
-          {{ errorMessage() }}
+          {{ (errorMessage()) | kinemoText }}
         </p>
 
         <button
@@ -78,13 +77,13 @@
           class="login-button"
           [disabled]="loading()"
         >
-          {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+          {{ (loading() ? 'Ingresando...' : 'Iniciar sesión') | kinemoText }}
         </button>
 
       </form>
     </mat-card-content>
 
-      <p class="register-link"><a routerLink="/register">Crear cuenta</a></p>
+      <p class="register-link"><a routerLink="/register">{{ "Crear cuenta" | kinemoText }}</a></p>
 
     </mat-card>
   </div>

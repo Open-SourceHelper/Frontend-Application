@@ -8,8 +8,7 @@
       </mat-icon>
 
       <mat-card-title>
-        Invitación a la red de cuidado
-      </mat-card-title>
+        {{ "Invitación a la red de cuidado" | kinemoText }}</mat-card-title>
 
       <mat-card-subtitle>
         NeuroSync - Kinemo
@@ -19,21 +18,16 @@
     <mat-card-content>
 
       <p>
-        Has recibido una invitación para
-        formar parte de una red de cuidado.
-      </p>
+        {{ "Has recibido una invitación para\n        formar parte de una red de cuidado." | kinemoText }}</p>
 
       <p>
-        Al aceptar, podrás consultar la información
-        del niño según los permisos asignados
-        por su padre o tutor.
-      </p>
+        {{ "Al aceptar, podrás consultar la información\n        del niño según los permisos asignados\n        por su padre o tutor." | kinemoText }}</p>
 
       @if (invitationStore.loading()) {
 
         <div class="loading-container">
           <mat-spinner diameter="35" />
-          <p>Procesando invitación...</p>
+          <p>{{ "Procesando invitación..." | kinemoText }}</p>
         </div>
 
       }
@@ -41,7 +35,7 @@
       @if (invitationStore.error()) {
 
         <p class="error-message" role="alert">
-          {{ invitationStore.error() }}
+          {{ (invitationStore.error()) | kinemoText }}
         </p>
 
       }
@@ -52,11 +46,10 @@
           <mat-icon>check_circle</mat-icon>
 
           <div>
-            <strong>¡Invitación aceptada!</strong>
+            <strong>{{ "¡Invitación aceptada!" | kinemoText }}</strong>
 
             <p>
-              Ahora formas parte de la red de cuidado.
-            </p>
+              {{ "Ahora formas parte de la red de cuidado." | kinemoText }}</p>
           </div>
         </div>
 
@@ -74,9 +67,9 @@
       >
         <mat-icon>check_circle</mat-icon>
 
-        {{ invitationStore.success()
+        {{ (invitationStore.success()
         ? 'Invitación aceptada'
-        : 'Aceptar invitación' }}
+        : 'Aceptar invitación') | kinemoText }}
       </button>
 
     </mat-card-actions>

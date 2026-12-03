@@ -50,7 +50,7 @@ describe('BC03 IAM patient selection', () => {
     fixture.componentInstance.activate();
     expect(alerts.list).not.toHaveBeenCalled();
     expect(alerts.activate).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.textContent).toContain('Aún no tienes perfiles infantiles disponibles');
+    expect(fixture.nativeElement.textContent).toContain('You have no available child profiles yet');
   });
   it('does not query alerts when authorized profiles cannot load', () => {
     children.and.returnValue(throwError(() => new Error('offline')));

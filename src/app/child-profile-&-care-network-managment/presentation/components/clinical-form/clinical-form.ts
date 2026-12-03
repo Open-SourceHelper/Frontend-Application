@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import {Component, EventEmitter, inject, Output, OnInit, signal} from '@angular/core';
 import {FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -15,7 +16,7 @@ import { ChildService } from '../../../infrastructure/services/child.service';
 import { ClinicalStore } from '../../../application/clinical.store';
 
 @Component({
-  imports: [ReactiveFormsModule,
+  imports: [KinemoText,ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,

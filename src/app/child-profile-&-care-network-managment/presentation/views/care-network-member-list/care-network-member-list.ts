@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import { Component, input, output } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -13,7 +14,7 @@ import { MemberStatus } from '../../../domain/model/member-status';
 @Component({
   selector: 'app-care-network-member-list',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     DatePipe,
     MatCardModule,
     MatIconModule,

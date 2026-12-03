@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -14,7 +15,7 @@ import { LocalSpringApi } from '../../../../shared/infrastructure/local-spring-a
 import { UserRole } from '../../../../identity-access/domain/model/user-role.enum';
 
 @Component({
-  imports: [
+  imports: [KinemoText,
     DatePipe,
     MatCardModule,
     MatButtonModule,

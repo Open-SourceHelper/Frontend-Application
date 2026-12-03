@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import {
   Component,
@@ -17,7 +18,7 @@ import { MatIconModule } from '@angular/material/icon';
 @Component({
   selector: 'app-care-network-invitation-form',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     FormsModule,
     MatFormFieldModule,
     MatInputModule,

@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import { DatePipe } from '@angular/common';
 import { AlertContextApi } from '../../infrastructure/alert-context.api';
 import { Component, DestroyRef, ElementRef, effect, inject, signal, viewChild } from '@angular/core';
@@ -8,7 +9,7 @@ import { BraceletHistoryApi, BraceletHistoryEvent, braceletEventLabels } from '.
 
 @Component({
   selector: 'app-urgent-alert-gate',
-  imports: [DatePipe],
+  imports: [KinemoText,DatePipe],
   templateUrl: './urgent-alert-gate.html',
   styleUrl: './urgent-alert-gate.css',
 })

@@ -84,3 +84,12 @@ Psicología → Orientaciones y rutinas → Pautas clínicas muestra el nombre d
 El profesional debe adaptar y confirmar la revisión del borrador antes de guardarlo. Cualquier edición posterior vuelve a exigir esa confirmación. La selección no envía una pauta a la API ni la publica: Guardar borrador utiliza el endpoint existente y Publicar pauta sigue siendo una acción separada. Familia y cuidadores autorizados consultan únicamente pautas publicadas.
 
 Son bases para redactar, no tratamientos validados, diagnósticos ni recomendaciones clínicas automáticas. Se conserva la escritura manual. Las plantillas no requieren un nuevo endpoint, tabla ni credenciales de Render; se guardan como pautas individuales usando las comprobaciones de IAM y autorización existentes. El rediseño adicional del historial por rol permanece pendiente.
+## Idiomas y catálogo visual de actividades
+
+Sin una preferencia guardada, la interfaz comienza en inglés. El selector conserva español para visitas posteriores y actualiza el idioma del documento. Los textos escritos por usuarios mantienen su contenido original; el selector traduce las etiquetas de navegación y formularios.
+
+Al editar una rutina, **Find visual support in ARASAAC** permite buscar entre actividades generales predefinidas. Elegir un resultado descarga un PNG y lo guarda mediante el endpoint autorizado existente de apoyos visuales. Las consultas al catálogo no incluyen datos del niño ni credenciales de Kinemo. Si falla el catálogo, se conserva la carga de una imagen propia.
+
+Pictogramas: Sergio Palao, ARASAAC, Gobierno de Aragón, licencia CC BY-NC-SA. Este uso es académico y no comercial. Las imágenes mantienen atribución en el catálogo y en su nombre de archivo; cualquier uso comercial debe revisar las condiciones y permisos del titular: https://arasaac.org/terms-of-use.
+
+Verificación del cierre TB2: 85 pruebas de frontend y compilación `build:render` correctas. Se comprobó en navegador el cambio de idioma, el guardado de un pictograma, las plantillas del profesional y el historial/calendario con perfiles ficticios en H2 local. El presupuesto de CSS de historial conserva un aviso de tamaño que no impide la compilación.

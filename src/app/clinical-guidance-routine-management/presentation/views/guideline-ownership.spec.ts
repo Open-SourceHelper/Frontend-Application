@@ -13,8 +13,8 @@ describe('Guideline author actions',()=>{
     const harness=await RouterTestingHarness.create();const c=await harness.navigateByUrl('/guidelines',SpringGuidanceRoutine);
     const owned={id:'own',authorId:'psy-1',title:'Propia',instructions:'Texto',status:'PUBLISHED' as const};
     const other={...owned,id:'other',authorId:'psy-2',title:'Ajena'};c.guidelines.set([owned,other]);harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelectorAll('article.entry')[0].textContent).toContain('Archivar pauta');
-    expect(harness.routeNativeElement!.querySelectorAll('article.entry')[1].textContent).not.toContain('Archivar pauta');
+    expect(harness.routeNativeElement!.querySelectorAll('article.entry')[0].textContent).toContain('Archive guideline');
+    expect(harness.routeNativeElement!.querySelectorAll('article.entry')[1].textContent).not.toContain('Archive guideline');
     api.request.calls.reset();c.changeGuidelineStatus(other,'archive');expect(api.request).not.toHaveBeenCalled();
     expect(c.ownsGuideline({...owned,authorId:undefined})).toBeFalse();harness.fixture.destroy();
   });

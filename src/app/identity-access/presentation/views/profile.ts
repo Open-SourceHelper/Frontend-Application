@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +28,7 @@ interface UserProfileData {
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     CommonModule,
     RouterLink,
     FormsModule,

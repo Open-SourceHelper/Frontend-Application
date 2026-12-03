@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,7 +20,7 @@ interface DemoUser {
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     CommonModule,
     FormsModule,
     RouterLink,

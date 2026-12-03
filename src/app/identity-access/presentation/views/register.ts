@@ -1,3 +1,4 @@
+import {KinemoText,LanguageSwitch} from '../../../shared/infrastructure/ui-language';
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -14,7 +15,7 @@ import { UserRole } from '../../domain/model/user-role.enum';
 
 @Component({
   selector: 'app-register', standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, MatIconModule],
+  imports: [KinemoText,LanguageSwitch,CommonModule, FormsModule, RouterLink, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, MatIconModule],
   templateUrl: './register.html', styleUrl: './register.css',
 })
 export class Register {

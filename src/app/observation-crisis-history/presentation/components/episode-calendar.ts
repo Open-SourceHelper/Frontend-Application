@@ -1,6 +1,8 @@
+import {UiLanguage} from '../../../shared/infrastructure/ui-language';
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import { DatePipe, registerLocaleData } from '@angular/common';
 import localeEsPe from '@angular/common/locales/es-PE';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { Observation } from '../../domain/model/observation.entity';
 import { CrisisSeverity } from '../../domain/model/crisis-severity.enum';
@@ -9,11 +11,12 @@ registerLocaleData(localeEsPe);
 
 @Component({
   selector: 'app-episode-calendar',
-  imports: [DatePipe, MatIconModule],
+  imports: [KinemoText,DatePipe, MatIconModule],
   templateUrl: './episode-calendar.html',
   styleUrl: './episode-calendar.css',
 })
 export class EpisodeCalendar {
+  readonly ui=inject(UiLanguage);
   readonly records = input.required<Observation[]>();
   readonly episodeOpened = output<Observation>();
   readonly today = new Date();

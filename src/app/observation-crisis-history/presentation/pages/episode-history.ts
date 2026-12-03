@@ -1,3 +1,5 @@
+import {UiLanguage} from '../../../shared/infrastructure/ui-language';
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import {HistoryTools} from '../components/history-tools';
 import {EpisodeEvidence} from '../components/episode-evidence';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -19,11 +21,12 @@ import { ObservationCommentsComponent } from '../components/observation-comments
 
 @Component({
   selector: 'app-episode-history',
-  imports: [HistoryTools, EpisodeEvidence, DatePipe, FormsModule, RouterLink, ObservationCommentsComponent, EpisodeCalendar],
+  imports: [KinemoText,HistoryTools, EpisodeEvidence, DatePipe, FormsModule, RouterLink, ObservationCommentsComponent, EpisodeCalendar],
   templateUrl: './episode-history.html',
   styleUrl: './episode-history.css',
 })
 export class EpisodeHistory implements OnInit {
+  readonly ui=inject(UiLanguage);
   private readonly context = inject(HistoryContextService);
   private readonly observations = inject(ObservationService);
   private readonly publishedDemo = inject(PublicSpringDemo);
@@ -106,7 +109,7 @@ export class EpisodeHistory implements OnInit {
   readonly month = signal('');
   readonly monthlyEpisodes = computed(() => {
     const today = new Date();
-    const formatter = new Intl.DateTimeFormat('es-PE', { month: 'short', year: 'numeric' });
+    const formatter = new Intl.DateTimeFormat(this.ui.language() === 'en' ? 'en-US' : 'es-PE', { month: 'short', year: 'numeric' });
     return Array.from({ length: 6 }, (_, index) => {
       const date = new Date(today.getFullYear(), today.getMonth() - 5 + index, 1);
       const key = this.localDate(date).slice(0, 7);

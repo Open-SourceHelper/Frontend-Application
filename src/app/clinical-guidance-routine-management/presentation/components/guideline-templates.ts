@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import {Component,EventEmitter,Input,Output,signal} from '@angular/core';
 
 export interface GuidelineDraft {title:string;instructions:string;}
@@ -12,20 +13,20 @@ export const GUIDELINE_TEMPLATES:readonly DraftTemplate[]=[
     'Objetivo: recoger observaciones claras para revisar el acompañamiento con la familia.\n\nRegistro: describir lo observado, la fecha, qué ocurrió antes y qué ayudó, cuando esa información se conozca. Separar los hechos observados de las interpretaciones.\n\nCoordinación: acordar quién registrará la información y qué aspectos necesita revisar el profesional.\n\nRevisión: consultar los episodios autorizados, añadir los comentarios pertinentes y acordar los siguientes ajustes con la familia.\n\nPersonalización del profesional: precisar qué se observará y cuándo se revisará. El registro no debe utilizarse para generar un diagnóstico automático.'},
 ];
 
-@Component({selector:'app-guideline-templates',template:`
+@Component({imports: [KinemoText,],selector:'app-guideline-templates',template:`
   <section aria-labelledby="draft-template-title">
-    <h3 id="draft-template-title">Comenzar con una plantilla</h3>
-    <p>Selecciona una estructura y adapta el borrador al paciente. Estas bases de redacción requieren tu revisión profesional.</p>
+    <h3 id="draft-template-title">{{ "Comenzar con una plantilla" | kinemoText }}</h3>
+    <p>{{ "Selecciona una estructura y adapta el borrador al paciente. Estas bases de redacción requieren tu revisión profesional." | kinemoText }}</p>
     <div class="templates">
       @for(item of templates;track item.id){
-        <button type="button" [disabled]="disabled" (click)="choose(item)"><strong>{{item.title}}</strong><span>{{item.summary}}</span></button>
+        <button type="button" [disabled]="disabled" (click)="choose(item)"><strong>{{item.title | kinemoText}}</strong><span>{{ (item.summary) | kinemoText }}</span></button>
       }
     </div>
     @if(pending();as item){
-      <div class="replace" role="group" aria-label="Confirmar reemplazo del borrador">
-        <p>Ya hay texto escrito. ¿Quieres reemplazarlo con «{{item.title}}»?</p>
-        <button type="button" [disabled]="disabled" (click)="confirm()">Reemplazar borrador</button>
-        <button type="button" (click)="pending.set(null)">Conservar mi texto</button>
+      <div class="replace" role="group" [attr.aria-label]='"Confirmar reemplazo del borrador" | kinemoText'>
+        <p>Ya hay texto escrito. ¿Quieres reemplazarlo con «{{item.title | kinemoText}}»?</p>
+        <button type="button" [disabled]="disabled" (click)="confirm()">{{ "Reemplazar borrador" | kinemoText }}</button>
+        <button type="button" (click)="pending.set(null)">{{ "Conservar mi texto" | kinemoText }}</button>
       </div>
     }
   </section>`,styles:[`

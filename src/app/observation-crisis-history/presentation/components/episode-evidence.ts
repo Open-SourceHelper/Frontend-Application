@@ -1,19 +1,20 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import {Component,inject,Input,OnChanges,OnDestroy,signal} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {firstValueFrom} from 'rxjs';
 import {LocalSpringApi} from '../../../shared/infrastructure/local-spring-api';
 import {episodePath} from '../../infrastructure/resources/spring-episode';
 interface Evidence {id:string;authorId:string;createdAt:string;filename:string;}
-@Component({selector:'app-episode-evidence',imports:[DatePipe],template:`
-  <section aria-label="Evidencia visual del episodio"><h3>Evidencia visual</h3>
-    <p>Hasta cinco imágenes PNG o JPEG, de 2 MB y 12 megapíxeles como máximo. Adjunta solo contenido autorizado.</p>
-    @if(canUpload){<label>Adjuntar imagen <input type="file" accept="image/png,image/jpeg" #image (change)="upload(image)" [disabled]="busy()"></label>}
-    @if(error()){<p role="alert">{{error()}}</p><button type="button" (click)="load()" [disabled]="busy()">Reintentar consulta</button>}
-    @if(message()){<p role="status">{{message()}}</p>}
-    @for(item of rows();track item.id){<div class="evidence-row"><span>Imagen · {{item.createdAt|date:'dd/MM/yyyy HH:mm'}}</span><button type="button" (click)="open(item)" [disabled]="busy()">Ver imagen</button>
-      @if(canRemove(item)){<button type="button" (click)="remove(item)" [disabled]="busy()">Retirar</button>}
-    </div>}@empty{@if(!busy()&&!error()){<p>Sin evidencia visual adjunta.</p>}}
-    @if(preview()){<figure><img [src]="preview()" alt="Evidencia autorizada del episodio"><button type="button" (click)="close()">Cerrar imagen</button></figure>}
+@Component({selector:'app-episode-evidence',imports: [KinemoText,DatePipe],template:`
+  <section [attr.aria-label]='"Evidencia visual del episodio" | kinemoText'><h3>{{ "Evidencia visual" | kinemoText }}</h3>
+    <p>{{ "Hasta cinco imágenes PNG o JPEG, de 2 MB y 12 megapíxeles como máximo. Adjunta solo contenido autorizado." | kinemoText }}</p>
+    @if(canUpload){<label>{{ "Adjuntar imagen" | kinemoText }}<input type="file" accept="image/png,image/jpeg" #image (change)="upload(image)" [disabled]="busy()"></label>}
+    @if(error()){<p role="alert">{{ (error()) | kinemoText }}</p><button type="button" (click)="load()" [disabled]="busy()">{{ "Reintentar consulta" | kinemoText }}</button>}
+    @if(message()){<p role="status">{{ (message()) | kinemoText }}</p>}
+    @for(item of rows();track item.id){<div class="evidence-row"><span>Imagen · {{ (item.createdAt|date:'dd/MM/yyyy HH:mm') | kinemoText }}</span><button type="button" (click)="open(item)" [disabled]="busy()">{{ "Ver imagen" | kinemoText }}</button>
+      @if(canRemove(item)){<button type="button" (click)="remove(item)" [disabled]="busy()">{{ "Retirar" | kinemoText }}</button>}
+    </div>}@empty{@if(!busy()&&!error()){<p>{{ "Sin evidencia visual adjunta." | kinemoText }}</p>}}
+    @if(preview()){<figure><img [src]="preview()" [attr.alt]='"Evidencia autorizada del episodio" | kinemoText'><button type="button" (click)="close()">{{ "Cerrar imagen" | kinemoText }}</button></figure>}
   </section>`,styles:[`section{margin:16px 0;padding:16px;border:1px solid #daceed;border-radius:12px}.evidence-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}button,input{font:inherit;padding:8px}img{display:block;max-width:100%;max-height:440px;object-fit:contain}p[role=alert]{color:#a32323}`]})
 export class EpisodeEvidence implements OnChanges,OnDestroy {
   private readonly api=inject(LocalSpringApi);

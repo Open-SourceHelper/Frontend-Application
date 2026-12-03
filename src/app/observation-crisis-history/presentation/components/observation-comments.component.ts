@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import {
   Component,
   Input,
@@ -16,20 +17,19 @@ import { PsychologistCommentService } from '../../infrastructure/services/psycho
 @Component({
   selector: 'app-observation-comments',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [KinemoText,DatePipe, FormsModule],
   template: `
     <section>
-      <h3>Comentarios del psicólogo</h3>
+      <h3>{{ "Comentarios del psicólogo" | kinemoText }}</h3>
 
       @if (loading()) {
-        <p role="status">Cargando comentarios…</p>
+        <p role="status">{{ "Cargando comentarios…" | kinemoText }}</p>
       }
 
       @if (loadError()) {
-        <p role="alert">{{ loadError() }}</p>
+        <p role="alert">{{ (loadError()) | kinemoText }}</p>
         <button type="button" (click)="loadComments()">
-          Reintentar
-        </button>
+          {{ "Reintentar" | kinemoText }}</button>
       }
 
       @if (!loading() && !loadError()) {
@@ -37,19 +37,18 @@ import { PsychologistCommentService } from '../../infrastructure/services/psycho
           <article>
             <p>{{ comment.content }}</p>
             <small>
-              {{ comment.createdAt | date:'dd/MM/yyyy HH:mm' }}
+              {{ (comment.createdAt | date:'dd/MM/yyyy HH:mm') | kinemoText }}
             </small>
           </article>
         } @empty {
-          <p>Todavía no hay comentarios.</p>
+          <p>{{ "Todavía no hay comentarios." | kinemoText }}</p>
         }
       }
 
       @if (psychologistId) {
       <form #form="ngForm" (ngSubmit)="saveComment()">
         <label [for]="'comment-' + observationId">
-          Nuevo comentario
-        </label>
+          {{ "Nuevo comentario" | kinemoText }}</label>
 
         <textarea
           [id]="'comment-' + observationId"
@@ -61,11 +60,11 @@ import { PsychologistCommentService } from '../../infrastructure/services/psycho
         ></textarea>
 
         @if (saveError()) {
-          <p role="alert">{{ saveError() }}</p>
+          <p role="alert">{{ (saveError()) | kinemoText }}</p>
         }
 
         @if (success()) {
-          <p role="status">{{ success() }}</p>
+          <p role="status">{{ (success()) | kinemoText }}</p>
         }
 
         <button
@@ -78,7 +77,7 @@ import { PsychologistCommentService } from '../../infrastructure/services/psycho
             !!loadError()
           "
         >
-          {{ saving() ? 'Guardando…' : 'Guardar comentario' }}
+          {{ (saving() ? 'Guardando…' : 'Guardar comentario') | kinemoText }}
         </button>
       </form>
       }

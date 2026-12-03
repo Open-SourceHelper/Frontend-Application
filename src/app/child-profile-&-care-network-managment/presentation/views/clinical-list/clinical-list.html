@@ -4,8 +4,8 @@
       <mat-icon>medical_information</mat-icon>
     </div>
     <div class="header-content">
-      <h1>Perfiles clínicos</h1>
-      <p>Registra y consulta la información clínica de los niños.</p>
+      <h1>{{ "Perfiles clínicos" | kinemoText }}</h1>
+      <p>{{ "Registra y consulta la información clínica de los niños." | kinemoText }}</p>
     </div>
   </header>
 
@@ -16,13 +16,13 @@
   }
 
   @if (store.loading()) {
-    <p>Cargando perfiles clínicos...</p>
+    <p>{{ "Cargando perfiles clínicos..." | kinemoText }}</p>
   } @else if (store.error()) {
-    <p class="error-message">{{ store.error() }}</p>
+    <p class="error-message">{{ (store.error()) | kinemoText }}</p>
   } @else if (store.profiles().length === 0) {
     <mat-card>
       <mat-card-content>
-        <p>Aún no hay perfiles clínicos registrados.</p>
+        <p>{{ "Aún no hay perfiles clínicos registrados." | kinemoText }}</p>
       </mat-card-content>
     </mat-card>
   } @else {
@@ -30,20 +30,19 @@
       @for (profile of store.profiles(); track profile.id) {
         <mat-card class="profile-card">
           <mat-card-header>
-            <mat-card-title>Perfil clínico</mat-card-title>
+            <mat-card-title>{{ "Perfil clínico" | kinemoText }}</mat-card-title>
             <mat-card-subtitle>
-              ID del niño: {{ profile.childId }}
+              ID del niño: {{ (profile.childId) | kinemoText }}
             </mat-card-subtitle>
           </mat-card-header>
 
           <mat-card-content>
             @if (editingProfile()?.id === profile.id) {
               <div class="edit-section">
-                <h3>Editar perfil</h3>
+                <h3>{{ "Editar perfil" | kinemoText }}</h3>
 
                 <label>
-                  Necesidades especiales
-                  <textarea
+                  {{ "Necesidades especiales" | kinemoText }}<textarea
                     #editedSpecialNeeds
                     class="edit-textarea"
                     rows="3"
@@ -52,8 +51,7 @@
                 </label>
 
                 <label>
-                  Detonantes
-                  <textarea
+                  {{ "Detonantes" | kinemoText }}<textarea
                     #editedTriggers
                     class="edit-textarea"
                     rows="3"
@@ -62,8 +60,7 @@
                 </label>
 
                 <label>
-                  Reguladores
-                  <textarea
+                  {{ "Reguladores" | kinemoText }}<textarea
                     #editedRegulators
                     class="edit-textarea"
                     rows="3"
@@ -82,27 +79,25 @@
                       editedRegulators.value
                     )">
                     <mat-icon>save</mat-icon>
-                    Guardar cambios
-                  </button>
+                    {{ "Guardar cambios" | kinemoText }}</button>
 
                   <button
                     mat-stroked-button
                     type="button"
                     [disabled]="store.loading()"
                     (click)="cancelEditing()">
-                    Cancelar
-                  </button>
+                    {{ "Cancelar" | kinemoText }}</button>
                 </div>
               </div>
             } @else {
-              <p><strong>Necesidades especiales:</strong> {{ profile.specialNeeds }}</p>
-              <p><strong>Detonantes:</strong> {{ profile.triggers }}</p>
-              <p><strong>Reguladores:</strong> {{ profile.regulators }}</p>
+              <p><strong>{{ "Necesidades especiales:" | kinemoText }}</strong> {{ (profile.specialNeeds) | kinemoText }}</p>
+              <p><strong>{{ "Detonantes:" | kinemoText }}</strong> {{ (profile.triggers) | kinemoText }}</p>
+              <p><strong>{{ "Reguladores:" | kinemoText }}</strong> {{ (profile.regulators) | kinemoText }}</p>
 
               @if (profile.updatedAt; as updatedAt) {
               <p class="date">
                 Actualizado:
-                {{ updatedAt.toString() | date:'dd/MM/yyyy' }}
+                {{ (updatedAt.toString() | date:'dd/MM/yyyy') | kinemoText }}
               </p>
               }
 
@@ -114,8 +109,7 @@
                   [disabled]="store.loading()"
                   (click)="startEditing(profile)">
                   <mat-icon>edit</mat-icon>
-                  Actualizar perfil
-                </button>
+                  {{ "Actualizar perfil" | kinemoText }}</button>
               </div>
               }
             }

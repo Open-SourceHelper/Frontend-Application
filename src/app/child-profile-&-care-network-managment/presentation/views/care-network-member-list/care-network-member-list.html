@@ -2,12 +2,12 @@
 
   <div class="section-header">
     <div>
-      <h2>Integrantes de la red de cuidado</h2>
-      <p>Personas que tienen acceso a la información del niño.</p>
+      <h2>{{ "Integrantes de la red de cuidado" | kinemoText }}</h2>
+      <p>{{ "Personas que tienen acceso a la información del niño." | kinemoText }}</p>
     </div>
 
     <span class="member-count">
-      {{ members().length }} integrantes
+      {{ (members().length) | kinemoText }} integrantes
     </span>
   </div>
 
@@ -15,8 +15,8 @@
 
     <div class="empty-state">
       <mat-icon>group_off</mat-icon>
-      <h3>No hay integrantes activos</h3>
-      <p>Invita a un cuidador para comenzar tu red de cuidado.</p>
+      <h3>{{ "No hay integrantes activos" | kinemoText }}</h3>
+      <p>{{ "Invita a un cuidador para comenzar tu red de cuidado." | kinemoText }}</p>
     </div>
 
   } @else {
@@ -39,9 +39,9 @@
                 <h3>{{ member.email }}</h3>
 
                 <span class="member-role">
-                  {{ member.role === 'CAREGIVER'
+                  {{ (member.role === 'CAREGIVER'
                   ? 'Cuidador'
-                  : 'Profesional' }}
+                  : 'Profesional') | kinemoText }}
                 </span>
               </div>
 
@@ -51,13 +51,12 @@
 
               <span class="status-badge active">
                 <mat-icon>check_circle</mat-icon>
-                Activo
-              </span>
+                {{ "Activo" | kinemoText }}</span>
 
               <p class="member-date">
                 <mat-icon>calendar_today</mat-icon>
                 Incorporado:
-                {{ member.joinedAt | date:'dd/MM/yyyy' }}
+                {{ (member.joinedAt | date:'dd/MM/yyyy') | kinemoText }}
               </p>
 
             </div>
@@ -76,8 +75,7 @@
                 (click)="revokeMember(member)"
               >
                 <mat-icon>person_remove</mat-icon>
-                Revocar acceso
-              </button>
+                {{ "Revocar acceso" | kinemoText }}</button>
 
             }
 

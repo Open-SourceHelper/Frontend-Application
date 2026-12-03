@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import { Component, EventEmitter, Output, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ import { ChildStore } from '../../../application/child.store';
 import { LocalSpringApi } from '../../../../shared/infrastructure/local-spring-api';
 
 @Component({
-  imports: [
+  imports: [KinemoText,
     ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,

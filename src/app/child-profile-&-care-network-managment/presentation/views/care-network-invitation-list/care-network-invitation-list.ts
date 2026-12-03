@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import { Component, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -12,7 +13,7 @@ import { InvitationStatus } from '../../../domain/model/invitation-status';
 @Component({
   selector: 'app-care-network-invitation-list',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     DatePipe,
     MatCardModule,
     MatIconModule,

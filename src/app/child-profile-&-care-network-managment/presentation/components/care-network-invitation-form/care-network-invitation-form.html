@@ -4,11 +4,9 @@
     <mat-icon>person_add</mat-icon>
 
     <div>
-      <h2>Invitar cuidador</h2>
+      <h2>{{ "Invitar cuidador" | kinemoText }}</h2>
       <p>
-        Invita a una persona de confianza
-        para formar parte de la red de cuidado.
-      </p>
+        {{ "Invita a una persona de confianza\n        para formar parte de la red de cuidado." | kinemoText }}</p>
     </div>
   </div>
 
@@ -19,7 +17,7 @@
 
 
   <mat-form-field appearance="outline" class="full-width">
-      <mat-label>Correo electrónico</mat-label>
+      <mat-label>{{ "Correo electrónico" | kinemoText }}</mat-label>
 
       <input
         matInput
@@ -37,8 +35,7 @@
 
       @if (emailControl.invalid && emailControl.touched) {
         <mat-error>
-          Ingresa un correo electrónico válido.
-        </mat-error>
+          {{ "Ingresa un correo electrónico válido." | kinemoText }}</mat-error>
       }
 
     </mat-form-field>
@@ -50,7 +47,7 @@
     >
       <mat-icon>send</mat-icon>
 
-      {{ loading() ? 'Enviando...' : 'Enviar invitación' }}
+      {{ (loading() ? 'Enviando...' : 'Enviar invitación') | kinemoText }}
     </button>
 
   </form>

@@ -6,41 +6,38 @@
     </div>
 
     <div class="header-content">
-      <h1>Mi red de cuidado</h1>
+      <h1>{{ "Mi red de cuidado" | kinemoText }}</h1>
       <p>
-        Gestiona las personas autorizadas para
-        participar en el cuidado del niño.
-      </p>
+        {{ "Gestiona las personas autorizadas para\n        participar en el cuidado del niño." | kinemoText }}</p>
     </div>
   </header>
 
   @if (springSession) {
-    @if (springError()) { <p class="error-message" role="alert">{{ springError() }}</p> }
-    @if (springMessage()) { <p class="success-message" role="status">{{ springMessage() }}</p> }
-    @if (busy()) { <p role="status">Actualizando red de cuidado…</p> }
+    @if (springError()) { <p class="error-message" role="alert">{{ (springError()) | kinemoText }}</p> }
+    @if (springMessage()) { <p class="success-message" role="status">{{ (springMessage()) | kinemoText }}</p> }
+    @if (busy()) { <p role="status">{{ "Actualizando red de cuidado…" | kinemoText }}</p> }
     @if (network(); as care) {
       <section class="invitation-section">
         <app-care-network-invitation-form [loading]="busy()" [success]="springMessage() === 'Invitación registrada.'"
           (invitationSubmitted)="onInviteCaregiver($event)" />
       </section>
       <section class="content-section">
-        <h2>Integrantes de la red</h2>
+        <h2>{{ "Integrantes de la red" | kinemoText }}</h2>
         @for (member of care.members; track member.id) {
           <p>
-            Cuidador {{ member.caregiverId }} · {{ member.status === 'ACTIVE' ? 'Activo' : 'Acceso retirado' }}
+            Cuidador {{ (member.caregiverId) | kinemoText }} · {{ (member.status === 'ACTIVE' ? 'Activo' : 'Acceso retirado') | kinemoText }}
             @if (member.status === 'ACTIVE') {
               <button mat-stroked-button type="button" [disabled]="busy()" (click)="onRevokeMember(member.id.toString())">
-                Retirar acceso
-              </button>
+                {{ "Retirar acceso" | kinemoText }}</button>
             }
           </p>
-        } @empty { <p>La red todavía no tiene integrantes.</p> }
+        } @empty { <p>{{ "La red todavía no tiene integrantes." | kinemoText }}</p> }
       </section>
       <section class="content-section">
-        <h2>Invitaciones</h2>
+        <h2>{{ "Invitaciones" | kinemoText }}</h2>
         @for (invitation of care.invitations; track invitation.id) {
-          <p>{{ invitation.inviteeEmail }} · {{ invitation.status === 'PENDING' ? 'Pendiente' : 'Procesada' }}</p>
-        } @empty { <p>Todavía no hay invitaciones.</p> }
+          <p>{{ (invitation.inviteeEmail) | kinemoText }} · {{ (invitation.status === 'PENDING' ? 'Pendiente' : 'Procesada') | kinemoText }}</p>
+        } @empty { <p>{{ "Todavía no hay invitaciones." | kinemoText }}</p> }
       </section>
     }
   } @else {
@@ -49,16 +46,14 @@
     <div class="summary-card">
       <div class="summary-info">
         <span class="summary-label">
-          Integrantes activos
-        </span>
+          {{ "Integrantes activos" | kinemoText }}</span>
 
         <span class="summary-number">
-          {{ memberStore.totalActiveMembers() }}
+          {{ (memberStore.totalActiveMembers()) | kinemoText }}
         </span>
 
         <span class="summary-description">
-          Personas autorizadas
-        </span>
+          {{ "Personas autorizadas" | kinemoText }}</span>
       </div>
 
       <div class="summary-icon members-icon">
@@ -69,16 +64,14 @@
     <div class="summary-card">
       <div class="summary-info">
         <span class="summary-label">
-          Invitaciones pendientes
-        </span>
+          {{ "Invitaciones pendientes" | kinemoText }}</span>
 
         <span class="summary-number">
-          {{ invitationStore.pendingInvitations().length }}
+          {{ (invitationStore.pendingInvitations().length) | kinemoText }}
         </span>
 
         <span class="summary-description">
-          Esperando respuesta
-        </span>
+          {{ "Esperando respuesta" | kinemoText }}</span>
       </div>
 
       <div class="summary-icon invitations-icon">
@@ -98,7 +91,7 @@
     @if (invitationError) {
       <div class="error-message" role="alert">
         <mat-icon>error_outline</mat-icon>
-        <span>{{ invitationError }}</span>
+        <span>{{ (invitationError) | kinemoText }}</span>
       </div>
     }
 
@@ -110,12 +103,10 @@
 
         <div>
           <strong>
-            ¡Invitación registrada correctamente!
-          </strong>
+            {{ "¡Invitación registrada correctamente!" | kinemoText }}</strong>
 
           <p>
-            El cuidador ya aparece en la lista de invitaciones.
-          </p>
+            {{ "El cuidador ya aparece en la lista de invitaciones." | kinemoText }}</p>
         </div>
 
       </div>
@@ -126,7 +117,7 @@
   @if (invitationStore.error()) {
     <div class="error-message" role="alert">
       <mat-icon>error_outline</mat-icon>
-      <span>{{ invitationStore.error() }}</span>
+      <span>{{ (invitationStore.error()) | kinemoText }}</span>
     </div>
   }
 
@@ -136,7 +127,7 @@
 
       <div class="loading-container">
         <mat-spinner diameter="36" />
-        <p>Cargando invitaciones...</p>
+        <p>{{ "Cargando invitaciones..." | kinemoText }}</p>
       </div>
 
     } @else {
@@ -155,14 +146,14 @@
 
       <div class="loading-container">
         <mat-spinner diameter="36" />
-        <p>Cargando integrantes...</p>
+        <p>{{ "Cargando integrantes..." | kinemoText }}</p>
       </div>
 
     } @else if (memberStore.error()) {
 
       <div class="error-message" role="alert">
         <mat-icon>error_outline</mat-icon>
-        <span>{{ memberStore.error() }}</span>
+        <span>{{ (memberStore.error()) | kinemoText }}</span>
       </div>
 
     } @else {

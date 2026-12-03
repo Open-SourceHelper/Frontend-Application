@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../../shared/infrastructure/ui-language';
 
 import { Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +11,7 @@ import { CareNetworkInvitationStore} from '../../../application/care-network-inv
 @Component({
   selector: 'app-care-network-invitation-accept',
   standalone: true,
-  imports: [
+  imports: [KinemoText,
     MatButtonModule,
     MatCardModule,
     MatIconModule,

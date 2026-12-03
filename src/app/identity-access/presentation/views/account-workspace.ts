@@ -1,3 +1,4 @@
+import {KinemoText} from '../../../shared/infrastructure/ui-language';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -10,7 +11,7 @@ interface Invitation { childId: number; invitationId: number; childName: string;
 interface Professional { id: string; email: string; name: string; }
 
 @Component({
-  selector: 'app-account-workspace', imports: [FormsModule, RouterLink],
+  selector: 'app-account-workspace', imports: [KinemoText,FormsModule, RouterLink],
   templateUrl: './account-workspace.html', styleUrl: './account-workspace.css',
 })
 export class AccountWorkspace implements OnInit {

@@ -1,3 +1,4 @@
+import {KinemoText,LanguageSwitch} from '../../../shared/infrastructure/ui-language';
 
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
@@ -19,7 +20,7 @@ import { AuthService } from '../../infrastructure/services/auth.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [
+  imports: [KinemoText,LanguageSwitch,
     CommonModule,
     FormsModule,
     RouterLink,

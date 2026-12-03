@@ -1,12 +1,12 @@
 
 <div class="register-container">
   <mat-card class="register-card">
+    <app-language-switch />
 
     <mat-card-header>
-      <mat-card-title>Crear cuenta en Kinemo</mat-card-title>
+      <mat-card-title>{{ "Crear cuenta en Kinemo" | kinemoText }}</mat-card-title>
       <mat-card-subtitle>
-        Regístrate para comenzar
-      </mat-card-subtitle>
+        {{ "Regístrate para comenzar" | kinemoText }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
@@ -14,71 +14,71 @@
 
         <div class="name-row">
           <mat-form-field appearance="outline">
-            <mat-label>Nombres</mat-label>
+            <mat-label>{{ "Nombres" | kinemoText }}</mat-label>
             <input matInput name="firstName"
                    [(ngModel)]="firstName" required maxlength="80" autocomplete="given-name" />
           </mat-form-field>
 
           <mat-form-field appearance="outline">
-            <mat-label>Apellidos</mat-label>
+            <mat-label>{{ "Apellidos" | kinemoText }}</mat-label>
             <input matInput name="lastName"
                    [(ngModel)]="lastName" required maxlength="80" autocomplete="family-name" />
           </mat-form-field>
         </div>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Teléfono (opcional)</mat-label>
+          <mat-label>{{ "Teléfono (opcional)" | kinemoText }}</mat-label>
           <input matInput name="phone" type="tel"
                  [(ngModel)]="phone" maxlength="30" autocomplete="tel" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Correo electrónico</mat-label>
+          <mat-label>{{ "Correo electrónico" | kinemoText }}</mat-label>
           <input matInput type="email" name="email"
                  [(ngModel)]="email" required maxlength="254" autocomplete="email" />
           <mat-icon matPrefix>email</mat-icon>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Tipo de usuario</mat-label>
+          <mat-label>{{ "Tipo de usuario" | kinemoText }}</mat-label>
           <mat-select name="role" [(ngModel)]="role">
             <mat-option *ngFor="let item of roles" [value]="item.value">
-              {{ item.label }}
+              {{ (item.label) | kinemoText }}
             </mat-option>
           </mat-select>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Contraseña</mat-label>
+          <mat-label>{{ "Contraseña" | kinemoText }}</mat-label>
           <input matInput name="password"
                  [type]="hidePassword() ? 'password' : 'text'"
                  [(ngModel)]="password" required minlength="10" maxlength="72" autocomplete="new-password" />
-          <mat-hint>Al menos 10 caracteres.</mat-hint>
+          <mat-hint>{{ "Al menos 10 caracteres." | kinemoText }}</mat-hint>
           <button mat-icon-button matSuffix type="button"
                   (click)="hidePassword.set(!hidePassword())">
             <mat-icon>
-              {{ hidePassword() ? 'visibility_off' : 'visibility' }}
+              {{ (hidePassword() ? 'visibility_off' : 'visibility') | kinemoText }}
             </mat-icon>
           </button>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Confirmar contraseña</mat-label>
+          <mat-label>{{ "Confirmar contraseña" | kinemoText }}</mat-label>
           <input matInput type="password" name="confirmPassword"
                  [(ngModel)]="confirmPassword" required maxlength="72" autocomplete="new-password" />
         </mat-form-field>
 
         <p *ngIf="errorMessage()" class="error-message" role="alert">
-          {{ errorMessage() }}
+          {{ (errorMessage()) | kinemoText }}
         </p>
 
         <p *ngIf="successMessage()" class="success-message">
-          {{ successMessage() }}
+          {{ (successMessage()) | kinemoText }}
         </p>
 
         <button mat-flat-button type="submit"
                 class="register-button" [disabled]="loading()">
-          {{ loading() ? 'Registrando...' : 'Crear cuenta' }}
+          {{ (loading() ? 'Registrando...' : 'Crear cuenta') | kinemoText }}
         </button>
 
       </form>
@@ -86,8 +86,7 @@
 
     <mat-card-actions>
       <p>
-        ¿Ya tienes una cuenta?
-        <a routerLink="/login">Inicia sesión</a>
+        {{ "¿Ya tienes una cuenta?" | kinemoText }}<a routerLink="/login">{{ "Inicia sesión" | kinemoText }}</a>
       </p>
     </mat-card-actions>
 
