@@ -11,10 +11,7 @@
     </div>
   </header>
 
-  @if (!canManageAlerts) {
-    <p>{{ "Las alertas están disponibles para la familia y su red de cuidado autorizada." | kinemoText }}</p>
-    <a routerLink="/observations">{{ "Abrir Historial de episodios" | kinemoText }}</a>
-  } @else {
+  @if (canManageAlerts || springSession?.localSpring?.iam) {
   @if (springSession?.localSpring?.iam) {
     <section class="context-panel" aria-labelledby="context-heading">
       <div><p class="eyebrow">{{ "Cuidado personalizado" | kinemoText }}</p><h2 id="context-heading">{{ "Perfil seleccionado" | kinemoText }}</h2></div>
@@ -40,6 +37,7 @@
     </section>
   }
   @if (!springSession?.localSpring?.iam || childId) {
+  @if (canManageAlerts) {
   <section class="bracelet-panel" aria-labelledby="bracelet-heading">
     <div>
       <p class="eyebrow">{{ "Demostración" | kinemoText }}</p>
@@ -136,6 +134,7 @@
     </aside>
   </div>
 
+  }
   @if (error()) {
     <p role="alert" class="feedback error">{{ (error()) | kinemoText }}</p>
   }
@@ -173,16 +172,19 @@
           <p class="alert-description">{{ alert.description || 'Alerta sin descripción adicional.' }}</p>
           <p class="alert-meta">Registrada por {{ (alert.caregiverId === caregiverId ? responsibleName : 'un integrante de la red de cuidado') | kinemoText }}
             @if (!springSession) { · {{ (alert.notifiedCaregiverIds.length) | kinemoText }} destinatario(s) de avisos internos }</p>
+          <p class="alert-meta">{{ "Perfil del niño" | kinemoText }}: {{ selectedChildName }}</p>
+          @if (alert.attendedAt) { <p class="alert-meta">{{ "En seguimiento" | kinemoText }}: {{ alert.attendedAt | date:'dd/MM/yyyy · HH:mm:ss' }}</p> }
+          @if (alert.closedAt) { <p class="alert-meta">{{ "Cerrada" | kinemoText }}: {{ alert.closedAt | date:'dd/MM/yyyy · HH:mm:ss' }}</p> }
           <div class="alert-actions">
             @if (alert.status === 'CLOSED') {
               <a mat-stroked-button routerLink="/observations"
                 [queryParams]="{ childId: alert.childId, alertId: alert.id }">{{ "Ir al historial" | kinemoText }}</a>
             }
-            @if (alert.status === 'ACTIVE') {
+            @if (canManageAlerts && alert.status === 'ACTIVE') {
               <button mat-stroked-button type="button" [disabled]="busy()" (click)="attend(alert)">
                 {{ "Marcar como atendida" | kinemoText }}</button>
             }
-            @if (alert.status === 'ATTENDED') {
+            @if (canManageAlerts && alert.status === 'ATTENDED') {
               <button mat-stroked-button type="button" [disabled]="busy()" (click)="close(alert)">
                 {{ "Cerrar alerta" | kinemoText }}</button>
             }
@@ -225,6 +227,7 @@
       }
     }
   </section>
+  @if (canManageAlerts) {
   <div class="history-heading inbox-heading">
     <div>
       <p class="eyebrow">{{ "Tu red de cuidado" | kinemoText }}</p>
@@ -247,6 +250,7 @@
     <div class="empty-state small">
       <p>{{ "No tienes avisos internos registrados." | kinemoText }}</p>
     </div>
+  }
   }
   }
   }

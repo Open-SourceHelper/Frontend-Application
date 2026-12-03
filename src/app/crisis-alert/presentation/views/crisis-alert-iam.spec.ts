@@ -52,6 +52,20 @@ describe('BC03 IAM patient selection', () => {
     expect(alerts.activate).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('You have no available child profiles yet');
   });
+  it('allows an assigned psychologist to read history without activating or simulating alerts', () => {
+    api.session.role = 'PSYCHOLOGIST';
+    const fixture = TestBed.createComponent(CrisisAlertList); fixture.detectChanges();
+    const page = fixture.componentInstance;
+    expect(page.canManageAlerts).toBeFalse();
+    expect(alerts.list).toHaveBeenCalledOnceWith('11');
+    expect(alerts.inbox).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('.create-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.bracelet-panel')).toBeNull();
+    page.activate(); page.startBracelet();
+    expect(alerts.activate).not.toHaveBeenCalled();
+    page.selectChild('22');
+    expect(alerts.list).toHaveBeenCalledWith('22');
+  });
   it('does not query alerts when authorized profiles cannot load', () => {
     children.and.returnValue(throwError(() => new Error('offline')));
     const fixture = TestBed.createComponent(CrisisAlertList); fixture.detectChanges();

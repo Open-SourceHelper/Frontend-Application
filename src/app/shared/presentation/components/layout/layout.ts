@@ -74,14 +74,16 @@ export class Layout {
     const user = this.localSession();
     if (!user) return this.options.filter(option => option.link !== '/observations/calendar');
     return this.options.filter(option => {
-      if (option.link === '/my-care') return true;
+      if (option.link === '/my-care' || (option.link === '/crisis-alerts' && user.role === UserRole.PSYCHOLOGIST)) return true;
       if (!user.localSpring?.childId && !['/child-profile', '/observations', '/observations/calendar'].includes(option.link)) return false;
       if (option.link === '/observations/calendar') return user.role === UserRole.PSYCHOLOGIST;
       if (option.link === '/observations' || option.link === '/clinical-guidance-routine-management') return true;
       if (option.link === '/care-networks/1') return user.role === UserRole.PARENT;
       return user.role !== UserRole.PSYCHOLOGIST
         && (option.link === '/child-profile' || option.link === '/clinical-profile' || option.link === '/crisis-alerts');
-    }).map(option => option.link === '/care-networks/1'
+    }).map(option => option.link === '/crisis-alerts' && user.role === UserRole.PSYCHOLOGIST
+      ? { ...option, label: { es: 'Alertas', en: 'Alerts' } }
+      : option.link === '/care-networks/1'
       ? { ...option, link: '/care-networks/' + user.localSpring?.childId }
       : option);
   });

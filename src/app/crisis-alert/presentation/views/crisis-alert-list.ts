@@ -80,21 +80,21 @@ export class CrisisAlertList implements OnInit {
     this.childId = this.springSession?.localSpring?.childId
       ?? (this.route.snapshot.queryParamMap.get('childId') || this.childId);
     this.caregiverId = this.springSession?.id ?? this.caregiverId;
-    if (!this.canManageAlerts) return;
-    if (this.springSession) {
+    if (!this.canManageAlerts && !this.springSession?.localSpring?.iam) return;
+    if (this.canManageAlerts && this.springSession) {
       this.bracelet.lifecycle.pipe(
         map(type => ({ type, childId: this.childId, eventId: crypto.randomUUID() })),
         concatMap(event => this.saveHistoryEvent(event)),
         takeUntilDestroyed(this.destroyRef),
       ).subscribe();
     }
-    this.bracelet.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.sendAlert(true));
+    if (this.canManageAlerts) this.bracelet.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.sendAlert(true));
     if (this.springSession?.localSpring?.iam) this.loadChildren();
     else this.refresh();
   }
 
   refresh(): void {
-    if (!this.canManageAlerts || !this.childId) return;
+    if ((!this.canManageAlerts && !this.springSession?.localSpring?.iam) || !this.childId) return;
     const version = ++this.alertReadVersion;
     this.error.set('');
     this.loadBraceletHistory();
@@ -103,7 +103,7 @@ export class CrisisAlertList implements OnInit {
       next: items => { if (version === this.alertReadVersion) this.alerts.set(items); },
       error: () => { if (version === this.alertReadVersion) this.error.set('No se pudieron cargar las alertas. Inténtalo de nuevo.'); }
     });
-    this.service.inbox(this.caregiverId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    if (this.canManageAlerts) this.service.inbox(this.caregiverId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: items => this.notifications.set(items),
       error: () => this.error.set('No se pudieron cargar los avisos internos. Pulsa Actualizar para reintentar.')
     });
@@ -144,7 +144,7 @@ export class CrisisAlertList implements OnInit {
 
   selectChild(childId: string): void {
     if (this.selectionLocked || !this.children().some(child => child.id === childId)) return;
-    this.bracelet.stop();
+    if (this.canManageAlerts) this.bracelet.stop();
     this.childId = childId;
     this.api.selectChild(childId);
     this.bracelet.acknowledge();
@@ -247,6 +247,7 @@ export class CrisisAlertList implements OnInit {
   }
 
   retryHistory(): void {
+    if (!this.canManageAlerts) return;
     from([...this.failedHistory()]).pipe(
       concatMap(event => this.saveHistoryEvent(event)), takeUntilDestroyed(this.destroyRef),
     ).subscribe();
