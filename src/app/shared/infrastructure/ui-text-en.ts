@@ -1,4 +1,6 @@
 export const english: Readonly<Record<string,string>> = {
+  "Registro de incidencias": "Incident history",
+  "Consulta las incidencias de tus pacientes, incluidas las alertas que ya revisaste.": "View your patients’ incidents, including alerts you have already reviewed.",
   "Bienvenido a Kinemo": "Welcome to Kinemo",
   "Inicia sesión para continuar": "Sign in to continue",
   "Correo electrónico": "Email address",

@@ -45,6 +45,12 @@ export class CrisisAlertService {
     );
   }
 
+  professionalHistory(childId: string): Observable<CrisisAlert[]> {
+    return this.spring.request<SpringAlert[]>('GET',
+      '/crisis-alerts/professional-notifications/history?childId=' + encodeURIComponent(childId)
+    ).pipe(map(alerts => alerts.map(alert => this.fromSpring(alert))));
+  }
+
   inbox(caregiverId: string): Observable<CrisisAlertNotification[]> {
     if (this.spring.session) {
       return this.spring.request<CrisisAlertNotification[]>('GET', '/crisis-alerts/notifications');

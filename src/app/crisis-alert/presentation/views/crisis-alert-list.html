@@ -7,14 +7,10 @@
       <p class="eyebrow">{{ "Cuidado conectado" | kinemoText }}</p>
       <h1 id="alert-heading">{{ "Alertas de cuidado" | kinemoText }}</h1>
       <p class="hero-subtitle">
-        {{ "Registra una situación importante y mantén organizado el seguimiento con las personas que cuidan de tu familia." | kinemoText }}</p>
+        {{ (canManageAlerts ? 'Registra una situación importante y mantén organizado el seguimiento con las personas que cuidan de tu familia.' : 'Consulta las incidencias de tus pacientes, incluidas las alertas que ya revisaste.') | kinemoText }}</p>
     </div>
   </header>
 
-  @if (!canManageAlerts) {
-    <p>{{ "Las alertas están disponibles para la familia y su red de cuidado autorizada." | kinemoText }}</p>
-    <a routerLink="/observations">{{ "Abrir Historial de episodios" | kinemoText }}</a>
-  } @else {
   @if (springSession?.localSpring?.iam) {
     <section class="context-panel" aria-labelledby="context-heading">
       <div><p class="eyebrow">{{ "Cuidado personalizado" | kinemoText }}</p><h2 id="context-heading">{{ "Perfil seleccionado" | kinemoText }}</h2></div>
@@ -40,6 +36,7 @@
     </section>
   }
   @if (!springSession?.localSpring?.iam || childId) {
+  @if (canManageAlerts) {
   <section class="bracelet-panel" aria-labelledby="bracelet-heading">
     <div>
       <p class="eyebrow">{{ "Demostración" | kinemoText }}</p>
@@ -136,6 +133,8 @@
     </aside>
   </div>
 
+  }
+
   @if (error()) {
     <p role="alert" class="feedback error">{{ (error()) | kinemoText }}</p>
   }
@@ -146,7 +145,7 @@
   <div class="history-heading">
     <div>
       <p class="eyebrow">{{ "Seguimiento" | kinemoText }}</p>
-      <h2>{{ "Historial de alertas" | kinemoText }}</h2>
+      <h2>{{ (canManageAlerts ? 'Historial de alertas' : 'Registro de incidencias') | kinemoText }}</h2>
     </div>
     <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading()">
       <mat-icon aria-hidden="true">refresh</mat-icon>
@@ -155,7 +154,7 @@
 
   @if (loading()) {
     <p role="status">{{ "Cargando alertas…" | kinemoText }}</p>
-  } @else {
+  } @else if (!error() || canManageAlerts) {
     @for (alert of alerts(); track alert.id) {
       <mat-card class="alert-card">
         <mat-card-content>
@@ -173,6 +172,7 @@
           <p class="alert-description">{{ alert.description || 'Alerta sin descripción adicional.' }}</p>
           <p class="alert-meta">Registrada por {{ (alert.caregiverId === caregiverId ? responsibleName : 'un integrante de la red de cuidado') | kinemoText }}
             @if (!springSession) { · {{ (alert.notifiedCaregiverIds.length) | kinemoText }} destinatario(s) de avisos internos }</p>
+          @if (canManageAlerts) {
           <div class="alert-actions">
             @if (alert.status === 'CLOSED') {
               <a mat-stroked-button routerLink="/observations"
@@ -187,6 +187,7 @@
                 {{ "Cerrar alerta" | kinemoText }}</button>
             }
           </div>
+          }
         </mat-card-content>
       </mat-card>
     } @empty {
@@ -198,6 +199,7 @@
     }
   }
 
+  @if (canManageAlerts) {
   <section aria-labelledby="bracelet-history-heading">
     <div class="history-heading">
       <h2 id="bracelet-history-heading">{{ "Historial de la pulsera" | kinemoText }}</h2>
