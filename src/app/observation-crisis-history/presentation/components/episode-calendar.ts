@@ -65,6 +65,41 @@ export class EpisodeCalendar {
     return { total, reviewed, percent: total ? Math.round(100 * reviewed / total) : 0 };
   });
 
+  readonly categories = [
+    { key: 'observation', label: 'Observación', color: '#4f9d8a' },
+    { key: CrisisSeverity.Mild, label: 'Leve', color: '#e2b33c' },
+    { key: CrisisSeverity.Moderate, label: 'Moderada', color: '#e07b39' },
+    { key: CrisisSeverity.Severe, label: 'Severa', color: '#c8434f' },
+  ] as const;
+
+  /** Month records grouped by type, laid out as segments of a 100-unit ring. */
+  readonly monthBreakdown = computed(() => {
+    const counts = new Map<string, number>();
+    let total = 0;
+    for (const day of this.days()) {
+      if (!day?.count) continue;
+      for (const record of this.byDay().get(day.key)!) {
+        const key = this.categoryOf(record);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+        total++;
+      }
+    }
+    let start = 0;
+    return this.categories.map(category => {
+      const count = counts.get(category.key) ?? 0;
+      const share = total ? (100 * count) / total : 0;
+      const gap = share > 0 && share < 100 ? Math.min(1.5, share / 3) : 0;
+      const segment = { ...category, count, percent: Math.round(share),
+        length: Math.max(share - gap, 0), offset: -start };
+      start += share;
+      return segment;
+    });
+  });
+
+  categoryOf(record: Observation): string {
+    return record.crisisSeverity ?? 'observation';
+  }
+
   readonly selectedRecords = computed(() => this.byDay().get(this.selected()) ?? []);
   readonly selectedDate = computed(() => {
     const [year, month, day] = this.selected().split('-').map(Number);

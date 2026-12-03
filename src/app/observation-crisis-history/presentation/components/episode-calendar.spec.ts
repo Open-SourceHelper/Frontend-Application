@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EpisodeCalendar } from './episode-calendar';
 import { Observation } from '../../domain/model/observation.entity';
+import { CrisisSeverity } from '../../domain/model/crisis-severity.enum';
 
 describe('Monthly calendar review progress', () => {
   it('tracks reviews for the visible month and handles empty months', () => {
@@ -21,5 +22,21 @@ describe('Monthly calendar review progress', () => {
     expect(calendar.reviewProgress()).toEqual({ total: 1, reviewed: 1, percent: 100 });
     calendar.changeMonth(1);
     expect(calendar.reviewProgress()).toEqual({ total: 0, reviewed: 0, percent: 0 });
+  });
+
+  it('breaks the visible month down by record type for the ring chart', () => {
+    const fixture = TestBed.createComponent(EpisodeCalendar);
+    const calendar = fixture.componentInstance;
+    const record = (id: string, extra: { crisisSeverity?: CrisisSeverity } = {}) => new Observation({
+      id, childId: 'child', caregiverId: 'caregiver', description: 'Episode',
+      occurredAt: '2026-12-05T12:00:00', ...extra,
+    });
+    calendar.month.set(new Date(2026, 11, 1));
+    fixture.componentRef.setInput('records', [record('1'), record('2'),
+      record('3', { crisisSeverity: CrisisSeverity.Severe }),
+      record('4', { crisisSeverity: CrisisSeverity.Mild })]);
+    const counts = Object.fromEntries(calendar.monthBreakdown().map(s => [s.key, s.count]));
+    expect(counts).toEqual({ observation: 2, mild: 1, moderate: 0, severe: 1 });
+    expect(calendar.monthBreakdown()[0].percent).toBe(50);
   });
 });

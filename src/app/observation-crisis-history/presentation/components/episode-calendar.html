@@ -9,16 +9,29 @@
   </div>
 
   @let progress = reviewProgress();
+  @let breakdown = monthBreakdown();
   <section class="review-progress" aria-labelledby="progress-title">
     <div class="progress-ring" aria-hidden="true">
-      <svg viewBox="0 0 80 80" focusable="false">
-        <circle class="ring-track" cx="40" cy="40" r="34" />
-        <circle class="ring-fill" cx="40" cy="40" r="34" pathLength="100"
-          transform="rotate(-90 40 40)" [style.stroke-dashoffset]="100 - progress.percent" />
+      <svg viewBox="0 0 120 120" focusable="false">
+        <circle class="ring-track" cx="60" cy="60" r="52" />
+        @for (segment of breakdown; track segment.key) {
+          @if (segment.count) {
+            <circle class="ring-segment" cx="60" cy="60" r="52" pathLength="100"
+              transform="rotate(-90 60 60)" [style.stroke]="segment.color"
+              [style.stroke-dasharray]="segment.length + ' ' + (100 - segment.length)"
+              [style.stroke-dashoffset]="segment.offset" />
+          }
+        }
+        <circle class="ring-track inner" cx="60" cy="60" r="38" />
+        <circle class="ring-fill" cx="60" cy="60" r="38" pathLength="100"
+          transform="rotate(-90 60 60)" [style.stroke-dashoffset]="100 - progress.percent" />
       </svg>
-      <strong>{{ progress.total ? progress.percent + '%' : '—' }}</strong>
+      <span class="ring-center">
+        <strong>{{ progress.total ? progress.percent + '%' : '—' }}</strong>
+        <small>{{ 'Revisado' | kinemoText }}</small>
+      </span>
     </div>
-    <div>
+    <div class="progress-summary">
       <h3 id="progress-title">{{ 'Progreso de revisión mensual' | kinemoText }}</h3>
       <p aria-live="polite" aria-atomic="true">
         @if (progress.total) {
@@ -28,6 +41,19 @@
           {{ 'Este mes aún no tiene registros.' | kinemoText }}
         }
       </p>
+      @if (progress.total) {
+        <ul class="ring-legend" [attr.aria-label]="'Registros del mes por tipo' | kinemoText">
+          @for (segment of breakdown; track segment.key) {
+            <li [class.empty]="!segment.count">
+              <span class="swatch" [style.background]="segment.color" aria-hidden="true"></span>
+              <span>{{ segment.label | kinemoText }}</span>
+              <strong>{{ segment.count }}</strong>
+              <span class="share">{{ segment.percent }}%</span>
+            </li>
+          }
+        </ul>
+        <p class="ring-hint">{{ 'Anillo exterior: tipo de registro. Anillo interior: avance de revisión.' | kinemoText }}</p>
+      }
     </div>
   </section>
 

@@ -308,6 +308,8 @@ export const english: Readonly<Record<string,string>> = {
   "registro revisado": "record reviewed",
   "registros revisados": "records reviewed",
   "Este mes aún no tiene registros.": "No records this month yet.",
+  "Registros del mes por tipo": "This month's records by type",
+  "Anillo exterior: tipo de registro. Anillo interior: avance de revisión.": "Outer ring: record type. Inner ring: review progress.",
   "de": "of",
   "Calendario de episodios": "Episode calendar",
   "Mes anterior": "Previous month",
