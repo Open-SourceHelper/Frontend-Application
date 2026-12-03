@@ -8,6 +8,29 @@
     </div>
   </div>
 
+  @let progress = reviewProgress();
+  <section class="review-progress" aria-labelledby="progress-title">
+    <div class="progress-ring" aria-hidden="true">
+      <svg viewBox="0 0 80 80" focusable="false">
+        <circle class="ring-track" cx="40" cy="40" r="34" />
+        <circle class="ring-fill" cx="40" cy="40" r="34" pathLength="100"
+          transform="rotate(-90 40 40)" [style.stroke-dashoffset]="100 - progress.percent" />
+      </svg>
+      <strong>{{ progress.total ? progress.percent + '%' : '—' }}</strong>
+    </div>
+    <div>
+      <h3 id="progress-title">{{ 'Progreso de revisión mensual' | kinemoText }}</h3>
+      <p aria-live="polite" aria-atomic="true">
+        @if (progress.total) {
+          {{ progress.reviewed }} {{ 'de' | kinemoText }} {{ progress.total }}
+          {{ (progress.total === 1 ? 'registro revisado' : 'registros revisados') | kinemoText }} ({{ progress.percent }}%)
+        } @else {
+          {{ 'Este mes aún no tiene registros.' | kinemoText }}
+        }
+      </p>
+    </div>
+  </section>
+
   <div class="month-grid">
     @for (weekday of weekdays; track weekday) {
       <span class="weekday" aria-hidden="true">{{ (weekday) | kinemoText }}</span>

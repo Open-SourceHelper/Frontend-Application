@@ -40,8 +40,8 @@
           }
         </section>
         @if (calendar) {
-          @if (childId && !busy() && !denied() && !error()) {
-            <app-episode-calendar [records]="records()" (episodeOpened)="selected.set($event); message.set('')" />
+          @if (childId && !denied() && !error()) {
+            <app-episode-calendar [hidden]="busy()" [records]="records()" (episodeOpened)="selected.set($event); message.set('')" />
           }
         } @else if (childId && !denied() && !error()) {
           <section class="review-overview" aria-labelledby="review-title" [attr.aria-busy]="busy()">

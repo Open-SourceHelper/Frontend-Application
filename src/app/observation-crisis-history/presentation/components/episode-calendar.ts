@@ -54,6 +54,17 @@ export class EpisodeCalendar {
     });
   });
 
+  readonly reviewProgress = computed(() => {
+    let total = 0;
+    let reviewed = 0;
+    for (const day of this.days()) {
+      if (!day?.count) continue;
+      total += day.count;
+      reviewed += this.byDay().get(day.key)!.filter(record => record.reviewedAt).length;
+    }
+    return { total, reviewed, percent: total ? Math.round(100 * reviewed / total) : 0 };
+  });
+
   readonly selectedRecords = computed(() => this.byDay().get(this.selected()) ?? []);
   readonly selectedDate = computed(() => {
     const [year, month, day] = this.selected().split('-').map(Number);
