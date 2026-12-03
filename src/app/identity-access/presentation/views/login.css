@@ -44,6 +44,8 @@
 }
 
 mat-card-header { margin-bottom: 1.4rem; }
+.landing-return { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; margin: 0 1rem .75rem; color: #512681; font-weight: 600; text-underline-offset: .2em; }
+.landing-return:focus-visible { outline: 2px solid #512681; outline-offset: 3px; border-radius: .2rem; }
 h1 { font-size: clamp(1.45rem, 4vw, 1.9rem); line-height: 1.2; margin: 0 0 .45rem; }
 .full-width { width: 100%; margin-bottom: .5rem; }
 .login-button { width: 100%; min-height: 48px; margin-top: .75rem; border-radius: .6rem; }
