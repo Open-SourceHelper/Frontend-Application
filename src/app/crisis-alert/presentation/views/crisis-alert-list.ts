@@ -80,7 +80,11 @@ export class CrisisAlertList implements OnInit {
     this.childId = this.springSession?.localSpring?.childId
       ?? (this.route.snapshot.queryParamMap.get('childId') || this.childId);
     this.caregiverId = this.springSession?.id ?? this.caregiverId;
-    if (!this.canManageAlerts) return;
+    if (!this.canManageAlerts) {
+      if (this.springSession?.localSpring?.iam) this.loadChildren();
+      else this.refresh();
+      return;
+    }
     if (this.springSession) {
       this.bracelet.lifecycle.pipe(
         map(type => ({ type, childId: this.childId, eventId: crypto.randomUUID() })),
@@ -94,15 +98,17 @@ export class CrisisAlertList implements OnInit {
   }
 
   refresh(): void {
-    if (!this.canManageAlerts || !this.childId) return;
+    if (!this.childId) return;
     const version = ++this.alertReadVersion;
     this.error.set('');
-    this.loadBraceletHistory();
+    if (this.canManageAlerts) this.loadBraceletHistory();
     this.loading.set(true);
-    this.service.list(this.childId).pipe(takeUntilDestroyed(this.destroyRef), finalize(() => { if (version === this.alertReadVersion) this.loading.set(false); })).subscribe({
+    const request = this.canManageAlerts ? this.service.list(this.childId) : this.service.professionalHistory(this.childId);
+    request.pipe(takeUntilDestroyed(this.destroyRef), finalize(() => { if (version === this.alertReadVersion) this.loading.set(false); })).subscribe({
       next: items => { if (version === this.alertReadVersion) this.alerts.set(items); },
       error: () => { if (version === this.alertReadVersion) this.error.set('No se pudieron cargar las alertas. Inténtalo de nuevo.'); }
     });
+    if (!this.canManageAlerts) return;
     this.service.inbox(this.caregiverId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: items => this.notifications.set(items),
       error: () => this.error.set('No se pudieron cargar los avisos internos. Pulsa Actualizar para reintentar.')

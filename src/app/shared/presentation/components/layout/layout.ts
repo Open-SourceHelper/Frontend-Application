@@ -74,6 +74,7 @@ export class Layout {
     const user = this.localSession();
     if (!user) return this.options.filter(option => option.link !== '/observations/calendar');
     return this.options.filter(option => {
+      if (option.link === '/crisis-alerts' && user.role === UserRole.PSYCHOLOGIST) return true;
       if (option.link === '/my-care') return true;
       if (!user.localSpring?.childId && !['/child-profile', '/observations', '/observations/calendar'].includes(option.link)) return false;
       if (option.link === '/observations/calendar') return user.role === UserRole.PSYCHOLOGIST;
