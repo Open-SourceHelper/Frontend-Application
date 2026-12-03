@@ -38,5 +38,12 @@ describe('Monthly calendar review progress', () => {
     const counts = Object.fromEntries(calendar.monthBreakdown().map(s => [s.key, s.count]));
     expect(counts).toEqual({ observation: 2, mild: 1, moderate: 0, severe: 1 });
     expect(calendar.monthBreakdown()[0].percent).toBe(50);
+    calendar.togglePicked('mild');
+    calendar.togglePicked('severe');
+    expect(calendar.pickedSum()).toEqual({ active: true, count: 2, percent: 50 });
+    calendar.togglePicked('severe');
+    expect(calendar.pickedSum().count).toBe(1);
+    calendar.clearPicked();
+    expect(calendar.pickedSum().active).toBeFalse();
   });
 });

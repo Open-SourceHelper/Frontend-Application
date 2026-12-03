@@ -74,15 +74,22 @@ button:focus-visible { outline: 2px solid #6844a0; outline-offset: 2px; }
   padding: 0;
   font-size: .85rem;
 }
-.ring-legend li { display: flex; align-items: center; gap: .4rem; }
-.ring-legend li.empty { opacity: .5; }
+.legend-item {
+  display: flex; align-items: center; gap: .4rem; width: 100%;
+  min-height: 36px; padding: .2rem .5rem; background: transparent; border-color: transparent;
+}
+.legend-item.empty { opacity: .5; }
+.legend-item[aria-pressed=true] { background: #fff; border-color: #6844a0; box-shadow: 0 0 0 1px #6844a0 inset; }
+.ring-segment.dimmed { opacity: .25; }
+.review-progress .ring-sum { margin-top: .55rem; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.clear-sum { padding: .15rem .6rem; min-height: 32px; font-size: .8rem; }
 .ring-legend strong { margin-left: auto; font-variant-numeric: tabular-nums; }
 .ring-legend .share { min-width: 2.6rem; text-align: right; color: #554760; font-variant-numeric: tabular-nums; }
 .swatch { width: .75rem; height: .75rem; border-radius: 50%; flex: none; }
 .review-progress .ring-hint { margin-top: .55rem; font-size: .75rem; }
 @media (prefers-reduced-motion: no-preference) {
   .ring-fill { transition: stroke-dashoffset .7s ease-out; }
-  .ring-segment { transition: stroke-dasharray .6s ease-out, stroke-dashoffset .6s ease-out; }
+  .ring-segment { transition: stroke-dasharray .6s ease-out, stroke-dashoffset .6s ease-out, opacity .25s; }
   @starting-style {
     .ring-fill { stroke-dashoffset: 100 !important; }
     .ring-segment { stroke-dasharray: 0 100 !important; }

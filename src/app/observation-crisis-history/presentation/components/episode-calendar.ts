@@ -96,6 +96,28 @@ export class EpisodeCalendar {
     });
   });
 
+  /** Types picked in the legend; their counts are added together in the ring center. */
+  readonly pickedTypes = signal<ReadonlySet<string>>(new Set());
+
+  readonly pickedSum = computed(() => {
+    const picked = this.pickedTypes();
+    const segments = this.monthBreakdown();
+    const count = segments.filter(s => picked.has(s.key)).reduce((sum, s) => sum + s.count, 0);
+    const total = segments.reduce((sum, s) => sum + s.count, 0);
+    return { active: picked.size > 0, count, percent: total ? Math.round((100 * count) / total) : 0 };
+  });
+
+  togglePicked(key: string): void {
+    const next = new Set(this.pickedTypes());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.pickedTypes.set(next);
+  }
+
+  clearPicked(): void {
+    this.pickedTypes.set(new Set());
+  }
+
   categoryOf(record: Observation): string {
     return record.crisisSeverity ?? 'observation';
   }
