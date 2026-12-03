@@ -35,6 +35,10 @@
 .login-brand mat-icon { width: 2rem; height: 2rem; font-size: 2rem; margin-bottom: 1rem; }
 .login-brand span { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 700; }
 .login-brand p { max-width: 23ch; margin-bottom: 0; line-height: 1.55; color: #f3ecff; }
+.product-video { width: 100%; min-width: 0; margin-top: 1.5rem; }
+.product-video h2 { margin: 0 0 .75rem; font-size: 1.1rem; line-height: 1.4; }
+.product-video video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: .65rem; background: #25183c; }
+.product-video a { color: #fff; }
 
 .login-card {
   min-width: 0;
@@ -54,9 +58,10 @@ h1 { font-size: clamp(1.45rem, 4vw, 1.9rem); line-height: 1.2; margin: 0 0 .45re
 
 @media (max-width: 39rem) {
   .login-panel { grid-template-columns: 1fr; }
-  .login-brand { flex-direction: row; align-items: center; gap: .6rem; padding: .8rem 1.25rem; }
+  .login-brand { flex-direction: row; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .8rem 1.25rem; }
   .login-brand mat-icon { margin: 0; }
   .login-brand p { display: none; }
+  .product-video { flex-basis: 100%; margin-top: .5rem; }
 }
 
 @media (min-width: 58rem) {
